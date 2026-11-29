@@ -12,11 +12,12 @@ ROOT = Path.home() / '.local/share/openthai-ocr'
 SCHEMA = 2
 
 
-def init_worker(source, dpi, method="ocr"):
-    global engine, pdf, image_source, render_scale, read_method
+def init_worker(source, dpi, method="ocr", dewarp=False):
+    global engine, pdf, image_source, render_scale, read_method, read_dewarp
     sys.path.insert(0, str(ROOT / 'models'))
     engine = None
     read_method = method
+    read_dewarp = dewarp
     image_source = source
     render_scale = dpi / 72
     pdf = None
@@ -72,7 +73,7 @@ def read_page(number):
         if engine is None:
             # Preserve OCR punctuation so the audit can flag malformed amounts.
             engine = LineOCR(ROOT / 'models', threads=1, runtime={'backend': 'onnxruntime'},
-                             join={'decimal_comma': False})
+                             join={'decimal_comma': False}, pre={'dewarp': read_dewarp})
         result = engine.read(image)
         import numpy as np
         ink = float((np.asarray(image.convert('L')) < 235).mean())
@@ -119,10 +120,14 @@ def main():
     parser.add_argument('--pages', help='1-based selection, e.g. 1-5,9')
     parser.add_argument('--dpi', type=int, default=200)
     parser.add_argument('--workers', type=int, default=2, help='CPU processes; one inference thread each')
+    parser.add_argument('--dewarp', action='store_true',
+                        help='Flatten curved/tilted phone photos with UVDoc before OCR (flat scans/PDFs are left alone)')
     args = parser.parse_args()
     source = args.input.expanduser().resolve(strict=True)
     if args.workers < 1 or not 72 <= args.dpi <= 600:
         parser.error('workers must be positive and dpi within 72..600')
+    if args.dewarp and not (ROOT / 'models/dewarp/inference.onnx').is_file():
+        parser.error('UVDoc model missing at ~/.local/share/openthai-ocr/models/dewarp/inference.onnx')
     total = 1
     if source.suffix.lower() == '.pdf':
         import pypdfium2
@@ -143,7 +148,8 @@ def main():
             digest.update(chunk)
     identity = dict(schema=SCHEMA, source_sha256=digest.hexdigest(),
                     revision=(ROOT / 'models/REVISION').read_text().strip(), dpi=args.dpi,
-                    method=args.method, reader_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+                    method=args.method, dewarp=args.dewarp,
+                    reader_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     out = args.out.expanduser().resolve()
     manifest = out / 'manifest.json'
     if manifest.exists():
@@ -165,7 +171,7 @@ def main():
     started = time.perf_counter()
     if pending:
         with ProcessPoolExecutor(max_workers=min(args.workers, len(pending)),
-                                 initializer=init_worker, initargs=(str(source), args.dpi, args.method)) as pool:
+                                 initializer=init_worker, initargs=(str(source), args.dpi, args.method, args.dewarp)) as pool:
             for result in pool.map(read_page, pending):
                 if 'error' in result:
                     failed.append(result)

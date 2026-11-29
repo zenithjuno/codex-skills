@@ -342,6 +342,8 @@ def main():
     prep.add_argument('--dpi', type=int, default=200)
     prep.add_argument('--workers', type=int, default=2)
     prep.add_argument('--method', choices=['auto', 'ocr'], default='auto')
+    prep.add_argument('--dewarp', action='store_true',
+                      help='Flatten curved/tilted phone photos with UVDoc before OCR')
     inspect = sub.add_parser('inspect', help='Re-audit/select existing OCR without inference')
     inspect.add_argument('cache', type=Path)
     for command in (prep, inspect):
@@ -386,6 +388,8 @@ def main():
         dpi = min(600, manifest['identity']['dpi']+100)
         command = [sys.executable, str(HERE/'read_local.py'), str(source), '--out', str(target),
                    '--pages', str(args.page), '--dpi', str(dpi), '--method', 'ocr', '--workers', '1']
+        if manifest['identity'].get('dewarp'):
+            command += ['--dewarp']
         completed = subprocess.run(command, capture_output=True, text=True)
         print(completed.stdout)
         if completed.returncode:
@@ -405,6 +409,8 @@ def main():
     if args.command == 'prepare':
         command = [sys.executable, str(HERE/'read_local.py'), str(args.input), '--out', str(args.out),
                    '--dpi', str(args.dpi), '--workers', str(args.workers), '--method', args.method]
+        if args.dewarp:
+            command += ['--dewarp']
         if args.pages:
             command += ['--pages', args.pages]
         completed = subprocess.run(command, capture_output=True, text=True)

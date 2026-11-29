@@ -199,5 +199,17 @@ class Integration(unittest.TestCase):
         stale=self.run_helper('inspect',cache,'--images','1',check=False)
         self.assertNotEqual(stale.returncode,0)
 
+    def test_dewarp_flag_and_cache_identity(self):
+        if not (d.ROOT/'models/dewarp/inference.onnx').is_file():
+            self.skipTest('UVDoc dewarp model not installed')
+        cache=self.root/'dewarp-cache'
+        self.run_helper('prepare',self.root/'thai.png','--out',cache,'--dewarp','--images','0')
+        manifest=d.load(cache/'manifest.json')
+        self.assertTrue(manifest['identity'].get('dewarp'))
+        page=d.load(cache/'page-0001.json')
+        self.assertIsInstance(page.get('dewarp'),dict)
+        mismatch=self.run_helper('prepare',self.root/'thai.png','--out',cache,'--images','0',check=False)
+        self.assertNotEqual(mismatch.returncode,0)
+
 
 if __name__=='__main__':unittest.main()
