@@ -40,6 +40,10 @@ never a compatibility target.
 - Unequal data tables and deliberately smaller tables need an explicit task-level
   allocation.
 - Dotted response lines are literal `.` in `TH Sarabun New` 16 pt, not Cambria.
+- Blank (undotted) response lines for Solve/tutoring sheets must still carry an explicit
+  non-breaking space (`\u00a0`) with `set_thai_body_run` (`TH Sarabun New` 16 pt CS,
+  `space_before = 0`, `space_after = 0`), never empty `""` paragraphs, so line height stays
+  uniform and countable across Word on Mac/Windows.
 - **Exam choice alignment and spacing:**
   - Align horizontal multiple-choice rows (`ก. ข. ค. ง.`) with explicit **Word tab stops (`<w:tabs><w:tab w:val="left" w:pos="..."/></w:tabs>`) and `\t` characters** — never with runs of multiple spaces (`"   "`), which drift with variable equation widths.
   - Choose the choice grid per item to match expression length:
