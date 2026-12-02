@@ -62,32 +62,32 @@
 
 ## 🖥️ อ่านตรงนี้ก่อน ถ้าคุณคือ AI agent ที่ทำงานอยู่บนเครื่องต้นทาง
 
-**`~/.codex/skills/` คือทั้งโฟลเดอร์ทำงานจริงและตัว repo นี้ — ไม่ใช่สำเนา**
+**`~/.agents/skills/` คือทั้งโฟลเดอร์ทำงานจริงและตัว repo นี้ — ไม่ใช่สำเนา**
 
-- **แหล่งความจริงเดียวคือดิสก์** ที่ `~/.codex/skills/<name>/` — แก้ที่นี่ที่เดียว
-- `~/.claude/skills/<name>` เป็น **symlink ชี้กลับมาที่นี่ทุกตัว** ไม่ใช่ไฟล์คนละชุด → แก้ที่เดียวเห็นทั้ง Codex และ Claude ไม่มีวัน drift
+- **แหล่งความจริงเดียวคือดิสก์** ที่ `~/.agents/skills/<name>/` — แก้ที่นี่ที่เดียว
+- `~/.claude/skills/<name>` และ `~/.gemini/config/skills/<name>` เป็น **symlink ชี้กลับมาที่นี่ทุกตัว** ไม่ใช่ไฟล์คนละชุด → แก้ที่เดียวเห็นทุก agent ไม่มีวัน drift
 - **GitHub มีไว้เพื่อ ประวัติ / สำรอง / ทบทวน diff เท่านั้น ไม่ใช่ที่ติดตั้ง**
-- 🚫 **ห้าม `git clone` ทับ `~/.codex/skills`** — มันเป็น repo อยู่แล้ว โคลนทับจะพังของจริง
+- 🚫 **ห้าม `git clone` ทับ `~/.agents/skills`** — มันเป็น repo อยู่แล้ว โคลนทับจะพังของจริง
   ถ้าจะดูของเก่าใช้ `git show <commit>:<path>` แทน
 
 > ### ⚠️ `git ls-files` ไม่ใช่รายชื่อสกิลทั้งหมด
 >
 > บนดิสก์มีสกิลที่ **มีอยู่จริงและใช้งานได้ แต่จงใจไม่ track** (ดู [`.gitignore`](.gitignore)):
-> **`pdf/`** และ **`.system/`** (`skill-creator`, `skill-installer`, `openai-docs`, `imagegen`, `plugin-creator`, `review-agent`)
+> **`pdf/`**, **`impeccable/`**, และ **`autoglm-browser-agent/`**
 >
-> ถ้าจะตรวจว่า "เครื่องนี้มีสกิลอะไรบ้าง" ให้ `ls ~/.codex/skills/` **อย่าดูจากรายการไฟล์ใน git**
+> ถ้าจะตรวจว่า "เครื่องนี้มีสกิลอะไรบ้าง" ให้ `ls ~/.agents/skills/` **อย่าดูจากรายการไฟล์ใน git**
 > เพราะจะสรุปผิดว่าสกิล `pdf` ไม่มีอยู่
 
-เพิ่มสกิลใหม่แล้วต้อง symlink ให้ Claude เห็นด้วย (ทำซ้ำได้ ไม่พังของเดิม):
+เพิ่มสกิลใหม่แล้วต้องอัปเดต symlink ให้ Claude และ Antigravity เห็นด้วย (ทำซ้ำได้ ไม่พังของเดิม):
 
 ```bash
-for s in ~/.codex/skills/*/; do ln -sfn "$s" ~/.claude/skills/"$(basename "$s")"; done
+python3 ~/.agents/skills/tools/skill_release.py symlinks
 ```
 
 ปล่อยการเปลี่ยนแปลงด้วย [protocol กลาง](skill-release/SKILL.md) เท่านั้น:
 
 ```bash
-cd ~/.codex/skills
+cd ~/.agents/skills
 python3 tools/skill_release.py preflight --skill <skill-name>
 # แก้และทดสอบเฉพาะ skill นั้น
 python3 tools/skill_release.py release --skill <skill-name> --message "..."
@@ -103,10 +103,8 @@ python3 tools/skill_release.py release --skill <skill-name> --message "..."
 *(ส่วนนี้สำหรับเครื่องที่ยังไม่มีสกิลชุดนี้ — ไม่ใช่เครื่องต้นทางด้านบน)*
 
 ```bash
-git clone https://github.com/zenithjuno/codex-skills.git ~/.codex/skills   # Codex อ่านจากที่นี่
-
-mkdir -p ~/.claude/skills                                                  # ให้ Claude Code เห็นด้วย
-for s in ~/.codex/skills/*/; do ln -sfn "$s" ~/.claude/skills/"$(basename "$s")"; done
+git clone https://github.com/zenithjuno/codex-skills.git ~/.agents/skills
+python3 ~/.agents/skills/tools/skill_release.py symlinks
 ```
 
 > **ทั้งสองเครื่องมือ cache รายชื่อสกิล — ต้องรีสตาร์ตถึงจะเห็นของใหม่**

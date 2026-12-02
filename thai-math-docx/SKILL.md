@@ -6,7 +6,7 @@ description: >-
   notation, use `thai-docx`; for pedagogical discussion first, use `math-handout-sandbox`.
 ---
 
-<!-- SKILL-VERSION: 2026.11.25 | name: thai-math-docx | canonical: ~/.codex/skills/thai-math-docx | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: thai-math-docx | canonical: ~/.agents/skills/thai-math-docx | bump this date on every edit -->
 
 # Thai Math DOCX
 

@@ -7,7 +7,7 @@ description: >
 metadata:
   short-description: Read-only content & data audit for learning games
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: game-content-audit | canonical: ~/.codex/skills/game-content-audit | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: game-content-audit | canonical: ~/.agents/skills/game-content-audit | bump this date on every edit -->
 
 # Game Content Audit
 

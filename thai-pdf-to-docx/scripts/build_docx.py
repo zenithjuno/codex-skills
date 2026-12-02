@@ -403,7 +403,7 @@ def build(content, probe, out, title, cfg=None):
 def run_fixer(out):
     fixer = find_fixer()
     if not fixer:
-        raise SystemExit("thai-font-normalize fixer not found (~/.codex/skills/thai-font-normalize/scripts/fix-thai-font)")
+        raise SystemExit("thai-font-normalize fixer not found (~/.agents/skills/thai-font-normalize/scripts/fix-thai-font)")
     r = subprocess.run([fixer, "-i", "--no-backup", out], capture_output=True, text=True)
     print((r.stdout or "")[-300:], (r.stderr or "")[-300:])
     if r.returncode != 0:

@@ -7,7 +7,7 @@ description: >
 metadata:
   short-description: Human feedback (Google Form / observation) for learning games
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: learner-playtest | canonical: ~/.codex/skills/learner-playtest | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: learner-playtest | canonical: ~/.agents/skills/learner-playtest | bump this date on every edit -->
 
 # Learner Playtest
 

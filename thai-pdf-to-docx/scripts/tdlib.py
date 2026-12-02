@@ -70,8 +70,9 @@ def block_text(b) -> str:
 
 
 def find_fixer():
-    for c in ("~/.codex/skills/thai-font-normalize/scripts/fix-thai-font",
-              "~/.claude/skills/thai-font-normalize/scripts/fix-thai-font"):
+    for c in ("~/.agents/skills/thai-font-normalize/scripts/fix-thai-font",
+              "~/.claude/skills/thai-font-normalize/scripts/fix-thai-font",
+              "~/.gemini/config/skills/thai-font-normalize/scripts/fix-thai-font"):
         p = Path(os.path.expanduser(c))
         if p.exists():
             return str(p)

@@ -10,7 +10,7 @@ description: >-
   has several sections or concepts. Also handles explicitly requested explainer
   videos and this skill's settings.
 ---
-<!-- SKILL-VERSION: 2026.10.12 | name: answer-me-with-html | canonical: ~/.codex/skills/answer-me-with-html | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.10.12 | name: answer-me-with-html | canonical: ~/.agents/skills/answer-me-with-html | bump this date on every edit -->
 
 # Answer me with HTML: create a visual explainer when it adds value
 
@@ -24,7 +24,7 @@ Arguments for this call: `$ARGUMENTS`
 
 When the arguments start with `config`, `clean` or `update`, or the user asks to change a setting, clean up pages or update this skill: read `${CLAUDE_SKILL_DIR}/references/settings.md` and follow it. That turn produces no page.
 
-This copy is vendored in `~/.codex/skills` (see `UPSTREAM.md`). For an update, do not use `npx skills`, the plugin or `git pull`: run `python3 ~/.codex/skills/tools/upstream_sync.py check answer-me-with-html`, then `merge`, then release with the `skill-release` skill.
+This copy is vendored in `~/.agents/skills` (see `UPSTREAM.md`). For an update, do not use `npx skills`, the plugin or `git pull`: run `python3 ~/.agents/skills/tools/upstream_sync.py check answer-me-with-html`, then `merge`, then release with the `skill-release` skill.
 
 ## 1. Decide: Markdown or a visual page
 

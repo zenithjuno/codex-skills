@@ -10,8 +10,8 @@ Drop this into any GAS / HTML project's `AGENTS.md` under `## Verification` or `
 
 ```markdown
 ## Code & Token Gates (mandatory before push/commit)
-- Anti-slop & syntax gate: `python3 ~/.codex/skills/gas-html-guard/scripts/gas_html_guard.py src/` (exit 2 = FAIL, must fix before `clasp push` or commit)
-- Workspace hygiene / codemap: `python3 ~/.codex/skills/project-bootstrap/scripts/workspace_hygiene.py audit --root .`
+- Anti-slop & syntax gate: `python3 ~/.agents/skills/gas-html-guard/scripts/gas_html_guard.py src/` (exit 2 = FAIL, must fix before `clasp push` or commit)
+- Workspace hygiene / codemap: `python3 ~/.agents/skills/project-bootstrap/scripts/workspace_hygiene.py audit --root .`
 ```
 
 ---
@@ -21,7 +21,7 @@ Drop this into any GAS / HTML project's `AGENTS.md` under `## Verification` or `
 Insert these 5 lines **before** `clasp push` in `deploy.sh` so broken syntax or `.gs` global collisions can never reach Apps Script:
 
 ```bash
-GUARD="$HOME/.codex/skills/gas-html-guard/scripts/gas_html_guard.py"
+GUARD="$HOME/.agents/skills/gas-html-guard/scripts/gas_html_guard.py"
 if [ -f "$GUARD" ]; then
   python3 "$GUARD" src/ || {
     rc=$?
@@ -40,7 +40,7 @@ Save as `.git/hooks/pre-commit` (`chmod +x .git/hooks/pre-commit`):
 
 ```bash
 #!/bin/sh
-GUARD="$HOME/.codex/skills/gas-html-guard/scripts/gas_html_guard.py"
+GUARD="$HOME/.agents/skills/gas-html-guard/scripts/gas_html_guard.py"
 [ -f "$GUARD" ] || exit 0
 python3 "$GUARD" .
 rc=$?

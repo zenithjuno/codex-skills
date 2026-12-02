@@ -1,6 +1,8 @@
 # ── ไม่เผยแพร่: ของบุคคลที่สาม ──
 # pdf/ = © Anthropic PBC, All rights reserved — ห้ามเผยแพร่ต่อ
 pdf/
+impeccable/
+autoglm-browser-agent/
 # .system/ = สกิลระบบของ Codex (skill-creator/installer/openai-docs/imagegen/…) ไม่ใช่ผลงานเรา
 .system/
 

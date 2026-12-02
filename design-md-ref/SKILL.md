@@ -3,7 +3,7 @@ name: design-md-ref
 description: "Curated real-brand DESIGN.md library (Linear, Notion, Apple, Stripe, Cal, Mintlify, etc.) & cross-agent DESIGN.md spec locker. Use for real-app UI refs, brand-inspired directions, or locking an approved mockup into DESIGN.md for agent handoff (หา ref แอปดัง, สไตล์แบบ Linear/Apple/Notion, ล็อค DESIGN.md). Not for custom art direction (frontend-design) or audits."
 ---
 
-<!-- SKILL-VERSION: 2026.12.02 | name: design-md-ref | canonical: ~/.codex/skills/design-md-ref | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.02 | name: design-md-ref | canonical: ~/.agents/skills/design-md-ref | bump this date on every edit -->
 
 # Design MD Reference & Spec Bridge
 

@@ -5,7 +5,7 @@ description: >-
 metadata:
   short-description: Blind re-solve audit of an answer key, with human-in-the-loop flag report
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: blind-answer-key-audit | canonical: ~/.codex/skills/blind-answer-key-audit | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: blind-answer-key-audit | canonical: ~/.agents/skills/blind-answer-key-audit | bump this date on every edit -->
 
 # Blind Answer-Key Audit
 

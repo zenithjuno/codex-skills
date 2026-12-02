@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Release selected skills from the local source checkout to its GitHub mirror.
 
-The checkout at ~/.codex/skills is both the live source used by Codex/Claude and
+The checkout at ~/.agents/skills is both the live cross-agent source and
 the Git repository.  A successful release is therefore only one where the local
 HEAD is clean and exactly equals origin/<branch> after the push.
 """
@@ -21,7 +21,7 @@ import tempfile
 from typing import Iterable, Optional
 
 
-DEFAULT_ROOT = Path.home() / ".codex" / "skills"
+DEFAULT_ROOT = Path.home() / ".agents" / "skills"
 CLAUDE_SKILLS_DIR = Path.home() / ".claude" / "skills"
 GEMINI_SKILLS_DIR = Path.home() / ".gemini" / "config" / "skills"
 IGNORED_NAMES = {".DS_Store", "__pycache__"}
@@ -172,8 +172,9 @@ def sync_symlinks(
 ) -> dict[str, object]:
     """Ensure every source skill has a matching symlink in *target_dir*.
 
-    Codex reads ~/.codex/skills directly, but other tools (Claude, Antigravity)
-    only see a skill once it is symlinked into their own skills directory.
+    The canonical cross-agent source lives at ~/.agents/skills, while other tools
+    (Claude, Antigravity) only see a skill once it is symlinked into their own
+    skills directory.
     A skill built but never linked is invisible — the failure this guards against.
     On a machine without the target dir this is a silent no-op.
 
@@ -563,6 +564,7 @@ def parse_skill_frontmatter(text: str) -> tuple[str, int, bool]:
 def audit_skills(root: Path, max_desc_chars: int = 420, max_body_lines: int = 250) -> dict[str, object]:
     """Audit skill frontmatter description sizes, body lengths, and SKILL-VERSION headers."""
     names = source_skill_names(root)
+    is_git_repo = (root / ".git").exists()
     total_desc_chars = 0
     desc_over_budget: list[dict[str, object]] = []
     body_over_budget: list[dict[str, object]] = []
@@ -571,11 +573,12 @@ def audit_skills(root: Path, max_desc_chars: int = 420, max_body_lines: int = 25
     for name in names:
         skill_dir = root / name
         vendored = (skill_dir / "UPSTREAM.md").is_file()
+        gitignored = is_git_repo and git_succeeds(root, "check-ignore", "-q", name)
         text = (skill_dir / "SKILL.md").read_text(encoding="utf-8", errors="ignore")
         desc, body_lines, has_version = parse_skill_frontmatter(text)
         desc_chars = len(desc)
         total_desc_chars += desc_chars
-        if vendored:
+        if vendored or gitignored:
             continue
         if desc_chars > max_desc_chars:
             desc_over_budget.append({"skill": name, "chars": desc_chars, "max": max_desc_chars})
@@ -600,7 +603,7 @@ def audit_skills(root: Path, max_desc_chars: int = 420, max_body_lines: int = 25
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="local source checkout (default: ~/.codex/skills)")
+    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="local source checkout (default: ~/.agents/skills)")
     parser.add_argument("--branch", default="main", help="mirror branch (default: main)")
     commands = parser.add_subparsers(dest="command", required=True)
 

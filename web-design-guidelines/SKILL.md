@@ -7,7 +7,7 @@ metadata:
   argument-hint: <file-or-pattern>
 ---
 
-<!-- SKILL-VERSION: 2026.11.26 | name: web-design-guidelines | canonical: ~/.codex/skills/web-design-guidelines | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.26 | name: web-design-guidelines | canonical: ~/.agents/skills/web-design-guidelines | bump this date on every edit -->
 
 # Web Interface Guidelines
 

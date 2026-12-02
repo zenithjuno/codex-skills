@@ -2,7 +2,7 @@
 name: "playwright"
 description: "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script."
 ---
-<!-- SKILL-VERSION: 2026.06.29 | name: playwright | canonical: ~/.codex/skills/playwright | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.02 | name: playwright | canonical: ~/.agents/skills/playwright | bump this date on every edit -->
 
 
 # Playwright CLI Skill
@@ -35,11 +35,10 @@ Once `npx` is present, proceed with the wrapper script. A global install of `pla
 ## Skill path (set once)
 
 ```bash
-export CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
-export PWCLI="$CODEX_HOME/skills/playwright/scripts/playwright_cli.sh"
+export PWCLI="$HOME/.agents/skills/playwright/scripts/playwright_cli.sh"
 ```
 
-User-scoped skills install under `$CODEX_HOME/skills` (default: `~/.codex/skills`).
+User-scoped skills install under `~/.agents/skills`.
 
 ## Quick start
 

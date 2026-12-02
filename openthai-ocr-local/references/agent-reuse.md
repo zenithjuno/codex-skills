@@ -82,7 +82,7 @@ Resolve this skill directory, the existing cache and dedicated interpreter. Comm
 
 ```sh
 ~/.local/share/openthai-ocr/venv/bin/python \
-  ~/.codex/skills/openthai-ocr-local/scripts/document.py inspect \
+  ~/.agents/skills/openthai-ocr-local/scripts/document.py inspect \
   '/absolute/cache' --query 'question about the passage' \
   --term 'literal phrase' --term 'alternate phrase' --images 0
 ```
@@ -91,7 +91,7 @@ Native search is literal and does not provide the package helper's normalized di
 
 ```sh
 ~/.local/share/openthai-ocr/venv/bin/python \
-  ~/.codex/skills/openthai-ocr-local/scripts/document.py inspect \
+  ~/.agents/skills/openthai-ocr-local/scripts/document.py inspect \
   '/absolute/cache' --pages '16' --query 'question about the passage' \
   --term 'literal phrase' --images 1
 ```
@@ -117,7 +117,7 @@ A user can run the commands from Terminal with the network disconnected, provide
 
 ```sh
 ~/.local/share/openthai-ocr/venv/bin/python \
-  ~/.codex/skills/openthai-ocr-local/scripts/document.py prepare \
+  ~/.agents/skills/openthai-ocr-local/scripts/document.py prepare \
   '/absolute/source.pdf' --out '/absolute/fresh-test-cache' \
   --method ocr --pages 16 --images 0
 ```

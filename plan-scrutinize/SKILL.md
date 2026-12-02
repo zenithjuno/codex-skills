@@ -2,7 +2,7 @@
 name: plan-scrutinize
 description: 'Outsider cold-read of a plan, BLUEPRINT, or spec BEFORE building (writes PLAN-SCRUTINY-<slug>.md). Triggers: /plan-scrutinize, "ตรวจแผนก่อน", "scrutinize แผน", "เช็คแผนก่อนลงมือ", "sanity check แผนหน่อย", "แผนนี้มีอะไร drift ไหม", "พร้อม build ยัง". Not for authoring plans (use grill-to-build) or post-build review.'
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: plan-scrutinize | canonical: ~/.codex/skills/plan-scrutinize | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: plan-scrutinize | canonical: ~/.agents/skills/plan-scrutinize | bump this date on every edit -->
 
 # Plan Scrutinize
 

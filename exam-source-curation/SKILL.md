@@ -7,7 +7,7 @@ description: >
   (thai-math-exam-production), single handouts (math-handout-sandbox), or solo answer checks (blind-answer-key-audit).
 ---
 
-<!-- SKILL-VERSION: 2026.11.25 | name: exam-source-curation | canonical: ~/.codex/skills/exam-source-curation | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: exam-source-curation | canonical: ~/.agents/skills/exam-source-curation | bump this date on every edit -->
 
 # Exam Source Curation
 
@@ -58,7 +58,7 @@ owns the reasoning and cites ids. Counts shown to the teacher come from the
 script, so they cannot drift from the records.
 
 ```bash
-S=~/.codex/skills/exam-source-curation/scripts/check_curation.py
+S=~/.agents/skills/exam-source-curation/scripts/check_curation.py
 python3 $S config   <project>/curation-config.json
 python3 $S records  <project>/curation-config.json [--set A67] [--partial]
 python3 $S families <project>/curation-config.json

@@ -39,7 +39,7 @@ _home_patches: list = []
 def setUpModule() -> None:
     """Point every test (and every tool subprocess) at a throwaway HOME.
 
-    The tool defaults to ~/.codex/skills, ~/.claude/skills and
+    The tool defaults to ~/.agents/skills, ~/.claude/skills and
     ~/.gemini/config/skills; without this a release run from a test creates real
     symlinks in the user's skills dirs that dangle once the temp repo is deleted.
     """
@@ -49,7 +49,7 @@ def setUpModule() -> None:
     _home_patches.extend(
         [
             mock.patch.dict(os.environ, {"HOME": str(home)}),
-            mock.patch.object(release_module, "DEFAULT_ROOT", home / ".codex" / "skills"),
+            mock.patch.object(release_module, "DEFAULT_ROOT", home / ".agents" / "skills"),
             mock.patch.object(release_module, "CLAUDE_SKILLS_DIR", home / ".claude" / "skills"),
             mock.patch.object(
                 release_module, "GEMINI_SKILLS_DIR", home / ".gemini" / "config" / "skills"
@@ -463,6 +463,33 @@ class SkillAuditTest(unittest.TestCase):
 
             proc_strict = command(sys.executable, str(TOOL), "--root", str(root), "audit", "--strict", check=False)
             self.assertEqual(proc_strict.returncode, 1)
+
+    def test_audit_skips_gitignored_third_party_skills(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="skill-audit-ignore-") as tmp:
+            root = Path(tmp)
+            command("git", "init", str(root))
+            (root / ".gitignore").write_text("third-party-skill/\n", encoding="utf-8")
+
+            ok_dir = root / "ok-skill"
+            ok_dir.mkdir()
+            (ok_dir / "SKILL.md").write_text(
+                "---\nname: ok-skill\ndescription: Short trigger.\n---\n<!-- SKILL-VERSION: 2026.12.02 -->\n# Ok\n",
+                encoding="utf-8",
+            )
+
+            ignored_dir = root / "third-party-skill"
+            ignored_dir.mkdir()
+            (ignored_dir / "SKILL.md").write_text(
+                f"---\nname: third-party-skill\ndescription: {'x' * 600}\n---\n# Third Party\n",
+                encoding="utf-8",
+            )
+
+            proc_strict = command(sys.executable, str(TOOL), "--root", str(root), "audit", "--strict", check=False)
+            self.assertEqual(proc_strict.returncode, 0, proc_strict.stderr)
+            data = json.loads(proc_strict.stdout)
+            self.assertEqual(data["status"], "OK")
+            self.assertEqual(data["desc_over_budget"], [])
+            self.assertEqual(data["missing_version"], [])
 
 
 if __name__ == "__main__":

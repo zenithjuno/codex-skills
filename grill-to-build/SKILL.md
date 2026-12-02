@@ -2,7 +2,7 @@
 name: grill-to-build
 description: 'Design-before-build workflow for Mode L substantial, high-risk, or multi-system work: grills decisions, writes BLUEPRINT + CONSTRUCTION_PLAN, and sets BUILD-CONTROL before building. Triggers: "grill me", "plan this first", "spec this", "grill-to-build", "deep-grill-to-build". Skip for clear S/M tasks.'
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: grill-to-build | canonical: ~/.codex/skills/grill-to-build | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.02 | name: grill-to-build | canonical: ~/.agents/skills/grill-to-build | bump this date on every edit -->
 
 # Grill to Build
 
@@ -61,8 +61,8 @@ decision surface, blast radius, reversibility, or continuity needs justify L.
    bundle to the matching `completed/<slug>/` location and remove the active
    AGENTS block. For non-coding, add control only when continuity justifies it.
 
-   **Runtime-managed skills-checkout exception.** If the project root is the
-   Codex skills checkout (for example `~/.codex/skills`), never put plan bundles
+   **Shared skills-checkout exception.** If the project root is the
+   canonical skills checkout (for example `~/.agents/skills`), never put plan bundles
    in a non-skill top-level folder there: runtime maintenance can evict it. Use
    `~/Documents/skill department/work/<slug>/docs/plans/active/<slug>/` as the
    control home and archive to the sibling `completed/<slug>/`; store the skills

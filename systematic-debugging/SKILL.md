@@ -3,7 +3,7 @@ name: systematic-debugging
 description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
 license: MIT
 ---
-<!-- SKILL-VERSION: 2026.11.02 | name: systematic-debugging | canonical: ~/.codex/skills/systematic-debugging | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.02 | name: systematic-debugging | canonical: ~/.agents/skills/systematic-debugging | bump this date on every edit -->
 
 # Systematic Debugging
 

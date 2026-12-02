@@ -16,7 +16,7 @@ from pathlib import Path
 import sys
 
 # The shared scripts live in the installed skill; make them importable.
-SKILL_SCRIPTS = Path.home() / ".codex/skills/thai-math-docx/scripts"
+SKILL_SCRIPTS = Path.home() / ".agents/skills/thai-math-docx/scripts"
 sys.path.insert(0, str(SKILL_SCRIPTS))
 
 from thai_math_docx_builder import (  # noqa: E402

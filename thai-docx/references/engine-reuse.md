@@ -12,7 +12,7 @@ QA reports. Set an absolute output path within the requested workspace.
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path.home() / ".codex/skills/thai-docx/scripts"))
+sys.path.insert(0, str(Path.home() / ".agents/skills/thai-docx/scripts"))
 import engine
 
 output = Path("/absolute/workspace/report.docx")
@@ -62,7 +62,7 @@ a result nor fails the process. `PASS` covers automated checks;
 After structural QA for generated/repaired output:
 
 ```bash
-python3 ~/.codex/skills/thai-math-docx/scripts/render_docx.py /absolute/workspace/report.docx --contact-sheet
+python3 ~/.agents/skills/thai-math-docx/scripts/render_docx.py /absolute/workspace/report.docx --contact-sheet
 ```
 
 For a preview-only request, render the supplied file directly. Inspect the fresh

@@ -11,7 +11,7 @@ is migrating away from. Repair brings the document to the **TH Sarabun New** sta
    repair is authorized:
 
    ```bash
-   python3 ~/.codex/skills/thai-docx/scripts/repair.py "<file>.docx"
+   python3 ~/.agents/skills/thai-docx/scripts/repair.py "<file>.docx"
    ```
 
    - Pass 1 shells out to `thai-font-normalize/scripts/fix-thai-font` — routes Thai

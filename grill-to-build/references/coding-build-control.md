@@ -79,8 +79,8 @@ Follow the repository's existing plan convention. If none exists, use:
     └── completed/
 ```
 
-When `<project-root>` is the runtime-managed Codex skills checkout (commonly
-`~/.codex/skills`), this default is unsafe because non-skill top-level folders
+When `<project-root>` is the canonical skills checkout (commonly
+`~/.agents/skills`), this default is unsafe because non-skill top-level folders
 may be evicted during runtime maintenance. Put the bundle outside that checkout
 at `~/Documents/skill department/work/<slug>/docs/plans/active/<slug>/` and move
 it to the sibling `completed/<slug>/` on completion. In this exception the

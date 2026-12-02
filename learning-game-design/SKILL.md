@@ -7,7 +7,7 @@ description: >
 metadata:
   short-description: Discussion-first lite design for learning games
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: learning-game-design | canonical: ~/.codex/skills/learning-game-design | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: learning-game-design | canonical: ~/.agents/skills/learning-game-design | bump this date on every edit -->
 
 # Learning Game Design
 

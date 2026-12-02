@@ -6,7 +6,7 @@ description: >
   "this chat is getting long", "running low on context", "ส่งต่อ", "สรุปไว้ไปคุยต่อแชทใหม่",
   "เปิดแชทใหม่", "แชทนี้ยาวแล้ว".
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: handoff | canonical: ~/.codex/skills/handoff | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: handoff | canonical: ~/.agents/skills/handoff | bump this date on every edit -->
 <!-- SKILL-FINGERPRINT: updated_at=2026-11-25 | change=split templates to references/handoff-templates.md and slim frontmatter -->
 
 # Handoff

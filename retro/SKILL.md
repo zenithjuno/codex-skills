@@ -3,7 +3,7 @@ name: retro
 description: "User-invoked retrospective on a finished work session (/retro). Reads the session record, finds where the agent struggled, and proposes the smallest change to the agent's environment — check, pointer, helper, or deletion — so the next run goes better. Proposes only; edits nothing until the user picks a candidate."
 disable-model-invocation: true
 ---
-<!-- SKILL-VERSION: 2026.11.02 | name: retro | canonical: ~/.codex/skills/retro | bump this date on every edit | adapted from mattpocock/skills retro (MIT) -->
+<!-- SKILL-VERSION: 2026.11.02 | name: retro | canonical: ~/.agents/skills/retro | bump this date on every edit | adapted from mattpocock/skills retro (MIT) -->
 
 # Retro
 
@@ -50,5 +50,5 @@ or tools let the struggle happen.
 
 ## After the user picks
 
-Apply only the chosen candidates. A change to a skill under `~/.codex/skills` is
+Apply only the chosen candidates. A change to a skill under `~/.agents/skills` is
 a release: follow `skill-release`.

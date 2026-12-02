@@ -3,7 +3,7 @@ name: openthai-ocr-local
 description: Read Thai/English printed PDFs or images with local OpenThai CPU OCR, audit requested pages, and select bounded text with page/line citations, and reuse prepared text for source checks. Use for อ่านด้วย OpenThai, OCR ในเครื่อง, ตรวจผล OCR, or large scanned-document reading. Use optional local Markdown for selected table/formula pages.
 ---
 
-<!-- SKILL-VERSION: 2026.11.29 | name: openthai-ocr-local | canonical: ~/.codex/skills/openthai-ocr-local | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.29 | name: openthai-ocr-local | canonical: ~/.agents/skills/openthai-ocr-local | bump this date on every edit -->
 
 # Local document reading
 
@@ -20,7 +20,7 @@ Keep the usage route in this skill discoverable rather than only in one project'
 Resolve this skill folder. Use the dedicated interpreter and a writable task output:
 
 ```sh
-~/.local/share/openthai-ocr/venv/bin/python /Users/chutpong/.codex/skills/openthai-ocr-local/scripts/document.py prepare '/absolute/input.pdf' --out '/absolute/task/cache' --query 'actual question' --term 'keyphrase' --term 'alternate wording'
+~/.local/share/openthai-ocr/venv/bin/python /Users/chutpong/.agents/skills/openthai-ocr-local/scripts/document.py prepare '/absolute/input.pdf' --out '/absolute/task/cache' --query 'actual question' --term 'keyphrase' --term 'alternate wording'
 ```
 
 Choose literal keyphrases/variants yourself; a Thai question sentence is not a tokenizer. Omit query/terms for source-order whole-document reading. Defaults: usable image-free PDF text layer or OCR, 200 DPI, two workers, 4,000 evidence characters and up to four review images. `--pages '1-3,8'` restricts scope; otherwise process/audit all pages. `--method ocr` forces OCR. Add `--dewarp` only for curved or perspective-tilted phone photos (flat scans/PDFs are already auto-rotated and deskewed).

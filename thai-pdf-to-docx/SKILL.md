@@ -6,7 +6,7 @@ description: >
   Not for new Thai docs (`thai-docx`) or math sheets (`thai-math-docx`).
 ---
 
-<!-- SKILL-VERSION: 2026.11.25 | name: thai-pdf-to-docx | canonical: ~/.codex/skills/thai-pdf-to-docx | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: thai-pdf-to-docx | canonical: ~/.agents/skills/thai-pdf-to-docx | bump this date on every edit -->
 
 # Thai PDF to DOCX + XLSX
 
@@ -40,7 +40,7 @@ Book-specific logic lives only in `work/overrides/` of that lane, never in this 
 
 ## Steps
 
-All scripts take `--lane <dir>`; `scripts/pipeline.py` chains them. `S=~/.codex/skills/thai-pdf-to-docx/scripts`.
+All scripts take `--lane <dir>`; `scripts/pipeline.py` chains them. `S=~/.agents/skills/thai-pdf-to-docx/scripts`.
 
 **0. Probe (reviewer, ~5 min).** `python3 $S/probe.py --lane L sources/book.pdf` prints which pages are
 `text` (usable text layer), `scan` (big image, little/garbage Thai text: never trust its text layer),
@@ -162,5 +162,5 @@ A second book (137 pages, 53 with a broken Thai layer fixed by OCR + layer digit
 
 ## Tests
 
-`python3 -m pytest ~/.codex/skills/thai-pdf-to-docx/tests` (or `python3 -m unittest discover tests`).
+`python3 -m pytest ~/.agents/skills/thai-pdf-to-docx/tests` (or `python3 -m unittest discover tests`).
 Builds a synthetic Thai PDF; skipped without a TH Sarabun New TTF or the font fixer.

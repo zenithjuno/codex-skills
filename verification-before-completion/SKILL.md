@@ -3,7 +3,7 @@ name: verification-before-completion
 description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
 license: MIT
 ---
-<!-- SKILL-VERSION: 2026.08.02 | name: verification-before-completion | canonical: ~/.codex/skills/verification-before-completion | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.08.02 | name: verification-before-completion | canonical: ~/.agents/skills/verification-before-completion | bump this date on every edit -->
 
 # Verification Before Completion
 

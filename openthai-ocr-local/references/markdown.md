@@ -3,7 +3,7 @@
 Use this reader for pages whose table structure or mathematical notation matters. For searching a long document, ordinary prose, and the standard page-by-page audit, use the Text workflow. If a table spans pages, include the header page and relevant continuation pages.
 
 ```sh
-~/.local/share/openthai-ocr/markdown/venv/bin/python /Users/chutpong/.codex/skills/openthai-ocr-local/scripts/read_markdown.py '/absolute/input.pdf' --pages '4,8-9' --out '/absolute/task/new-markdown-output'
+~/.local/share/openthai-ocr/markdown/venv/bin/python /Users/chutpong/.agents/skills/openthai-ocr-local/scripts/read_markdown.py '/absolute/input.pdf' --pages '4,8-9' --out '/absolute/task/new-markdown-output'
 ```
 
 PDFs require explicit page selection. For a single image omit the page flag. Use a new writable output folder. A failed or interrupted run may leave completed pages and a log. Reuse completed results after checking source and pinned versions. The helper prints only page numbers, timings and paths. Each `page-NNNN.md` contains rendered Markdown with HTML tables and LaTeX. The JSON alongside it preserves the source path, page, exact model/runtime revisions, structured blocks and raw response. Read bounded portions of the Markdown with adjacent headers and page references. Audit table dimensions, merged cells and important values against the source. For equations, inspect signs, indices, grouping, fraction bounds and exponents. Report ambiguous portions. Markdown results do not replace the Text audit or automatically correct OCR evidence.

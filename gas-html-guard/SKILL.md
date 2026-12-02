@@ -2,7 +2,7 @@
 name: gas-html-guard
 description: Fast anti-slop & syntax gate for Google Apps Script (`.gs`) and HTML/JS (`node --check` incl. inline `<script>` and `<?!= ?>`, global scope collisions, loop I/O, unsafe `getContent()`, missing `withFailureHandler`, empty `catch`, `CODEMAP_STALE`). Triggers: "ตรวจโค้ด GAS/HTML", "anti-slop", "gas-html-guard", "เช็กก่อน push", "เช็ก syntax .gs/.html".
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: gas-html-guard | canonical: ~/.codex/skills/gas-html-guard | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: gas-html-guard | canonical: ~/.agents/skills/gas-html-guard | bump this date on every edit -->
 
 # GAS & HTML Anti-Slop Guard
 
@@ -12,7 +12,7 @@ Run this **before** `clasp push`, deploy, or commit — never rely on memory or 
 ## Run the gate
 
 ```bash
-python3 ~/.codex/skills/gas-html-guard/scripts/gas_html_guard.py <src-dir-or-file>
+python3 ~/.agents/skills/gas-html-guard/scripts/gas_html_guard.py <src-dir-or-file>
 ```
 
 Optional flags:

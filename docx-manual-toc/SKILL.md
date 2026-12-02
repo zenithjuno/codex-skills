@@ -2,7 +2,7 @@
 name: docx-manual-toc
 description: Update hand-typed, tab-aligned contents pages (no TOC field/Heading styles) in Word DOCX using Microsoft Word PDF page numbers. Triggers: "ทำสารบัญ", "อัปเดตสารบัญ", "แก้เลขหน้าสารบัญ", "เพิ่มหัวข้อในสารบัญ", or fixing contents page numbers.
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: docx-manual-toc | canonical: ~/.codex/skills/docx-manual-toc | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: docx-manual-toc | canonical: ~/.agents/skills/docx-manual-toc | bump this date on every edit -->
 
 # DOCX manual contents page
 

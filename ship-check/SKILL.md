@@ -7,7 +7,7 @@ description: >
 metadata:
   short-description: Read-only pre-publish gate for HTML learning games
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: ship-check | canonical: ~/.codex/skills/ship-check | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: ship-check | canonical: ~/.agents/skills/ship-check | bump this date on every edit -->
 
 # Ship Check
 

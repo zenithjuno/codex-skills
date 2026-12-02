@@ -161,7 +161,7 @@ Companion checks with the same exit convention:
 Run from the workspace using the installed script's absolute path:
 
 ```bash
-python3 ~/.codex/skills/thai-math-exam-production/scripts/init_exam_project.py <project-root> \
+python3 ~/.agents/skills/thai-math-exam-production/scripts/init_exam_project.py <project-root> \
   --slug <slug> --title <title> --chapter <chapter> \
   --objective-count <n> --written-count <n>
 ```

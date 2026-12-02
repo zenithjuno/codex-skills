@@ -6,7 +6,7 @@ description: >
   For math notation/OMML equations, use `thai-math-docx`.
 ---
 
-<!-- SKILL-VERSION: 2026.11.25 | name: thai-docx | canonical: ~/.codex/skills/thai-docx | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: thai-docx | canonical: ~/.agents/skills/thai-docx | bump this date on every edit -->
 
 # Thai DOCX (no math)
 
@@ -29,7 +29,7 @@ Direct document work needs no material-design discussion or exam workflow.
 | Audit only | The QA section of `engine-reuse.md`; auditing never repairs the input |
 | Preview only | The preview section of `engine-reuse.md`; do not rebuild or normalize just to preview |
 
-Run `python3 ~/.codex/skills/thai-docx/scripts/preflight.py` once before the first
+Run `python3 ~/.agents/skills/thai-docx/scripts/preflight.py` once before the first
 operation in an environment; repeat only after an environment change or a
 dependency failure. It checks the sibling engine, font repairer, LibreOffice,
 TH Sarabun New and PyMuPDF. Report failures precisely; consult

@@ -7,7 +7,7 @@ description: >
 metadata:
   short-description: Non-dev orientation — what to do next on the learning game
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: whats-next | canonical: ~/.codex/skills/whats-next | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: whats-next | canonical: ~/.agents/skills/whats-next | bump this date on every edit -->
 
 # What's Next
 

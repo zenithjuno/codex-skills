@@ -4,7 +4,7 @@ description: "Distinctive visual art direction & anti-AI-slop guidance when desi
 license: Complete terms in LICENSE.txt
 ---
 
-<!-- SKILL-VERSION: 2026.12.02 | name: frontend-design | canonical: ~/.codex/skills/frontend-design | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.02 | name: frontend-design | canonical: ~/.agents/skills/frontend-design | bump this date on every edit -->
 
 # Frontend Design
 

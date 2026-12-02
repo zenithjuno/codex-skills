@@ -2,7 +2,7 @@
 name: docx-question-renumber
 description: Renumber hand-typed question labels ("1. 2. 3." and "1) 2) 3)") in an existing Word DOCX and normalize label typography without using Word list numbering. Triggers: "รันเลขข้อใหม่", "เรียงเลขข้อใหม่", "แก้เลขข้อ", renumber questions/examples, fix "x." placeholders.
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: docx-question-renumber | canonical: ~/.codex/skills/docx-question-renumber | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.11.25 | name: docx-question-renumber | canonical: ~/.agents/skills/docx-question-renumber | bump this date on every edit -->
 
 # DOCX question renumber
 

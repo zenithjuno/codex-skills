@@ -6,7 +6,7 @@ description: >
   Triggers: "start/resume the build", "build log", "build control", "record this stage/change",
   "บันทึก build", "continue the construction plan".
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: build-changelog | canonical: ~/.codex/skills/build-changelog | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.02 | name: build-changelog | canonical: ~/.agents/skills/build-changelog | bump this date on every edit -->
 
 # Build Control and Changelog
 
@@ -63,8 +63,8 @@ Follow an existing repository convention; otherwise use
 `docs/plans/active/<slug>/`. Clear one-session S/M tasks do not need this file
 set—use `task-scoping` direction instead.
 
-Exception: when the project root is the runtime-managed Codex skills checkout
-(for example `~/.codex/skills`), keep the complete bundle outside it at
+Exception: when the project root is the canonical skills checkout
+(for example `~/.agents/skills`), keep the complete bundle outside it at
 `~/Documents/skill department/work/<slug>/docs/plans/active/<slug>/`, then move
 it to the sibling `completed/<slug>/`. Runtime maintenance can evict non-skill
 folders from the checkout. Record the skills checkout as an absolute Project

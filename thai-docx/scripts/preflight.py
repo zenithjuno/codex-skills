@@ -22,7 +22,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-# ~/.codex/skills/thai-docx/scripts/preflight.py -> skills root is parents[2]
+# ~/.agents/skills/thai-docx/scripts/preflight.py -> skills root is parents[2]
 SKILLS_ROOT = Path(__file__).resolve().parents[2]
 
 ENGINE = SKILLS_ROOT / "thai-math-docx" / "scripts"
@@ -77,13 +77,13 @@ def check(*, engine=ENGINE, fix_thai_font=FIX_THAI_FONT,
     if missing_engine:
         problems.append(Problem(
             what=f"thai-math-docx engine missing at {engine} ({', '.join(missing_engine)})",
-            fix="install/repair the `thai-math-docx` skill next to this one under ~/.codex/skills.",
+            fix="install/repair the `thai-math-docx` skill next to this one under ~/.agents/skills.",
         ))
 
     if not Path(fix_thai_font).exists():
         problems.append(Problem(
             what=f"thai-font-normalize not found at {fix_thai_font}",
-            fix="install the `thai-font-normalize` skill under ~/.codex/skills.",
+            fix="install the `thai-font-normalize` skill under ~/.agents/skills.",
         ))
 
     if _soffice(soffice_candidates) is None:

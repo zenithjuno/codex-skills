@@ -8,7 +8,7 @@ You are converting one Thai PDF into a DOCX and an XLSX. Work only inside `{{LAN
 
 ## Boundaries
 - Read-only: `{{LANE}}/sources/`. Do not modify it. Do not run git commit/push.
-- Tools available: PyMuPDF (fitz), python-docx, openpyxl, the scripts in `~/.codex/skills/thai-pdf-to-docx/scripts/`.
+- Tools available: PyMuPDF (fitz), python-docx, openpyxl, the scripts in `~/.agents/skills/thai-pdf-to-docx/scripts/`.
   No OCR engine: scanned pages are read by looking at rendered images.
 - Never hand-edit `final/*.docx` or `final/*.xlsx`. Fix scripts/overrides and rebuild.
 
@@ -33,7 +33,7 @@ You are converting one Thai PDF into a DOCX and an XLSX. Work only inside `{{LAN
    Thai digits, wrap problems). Sum FAILs are source discrepancies: do not "fix" them, list them.
 
 ## Do this
-1. `python3 ~/.codex/skills/thai-pdf-to-docx/scripts/pipeline.py --lane {{LANE}} sources/{{FILE}}.pdf --name {{NAME}} --title "{{TITLE}}" --render`
+1. `python3 ~/.agents/skills/thai-pdf-to-docx/scripts/pipeline.py --lane {{LANE}} sources/{{FILE}}.pdf --name {{NAME}} --title "{{TITLE}}" --render`
 2. Look at the generic result first. Add `overrides/` entries (manual pages, table hooks, `config.json` markers such as
    book-specific list headings) only where the report or the page image shows a real problem. Re-run the pipeline.
 3. Compare each overridden page and each table page against a 100 dpi render of the PDF page. Fix and re-run.
