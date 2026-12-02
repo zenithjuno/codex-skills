@@ -1,9 +1,9 @@
 ---
 name: ui-ux-pro-max
-description: "Searchable local UI/UX design-system database (styles, domain palettes, font pairings, charts, icons, GSAP, 23 stacks) via scripts/search.py. Use when setting up a design system, dashboards/charts, or stack-specific UI (วาง design system, คู่สี, ฟอนต์, dashboard, กราฟ). Pair with frontend-design for art direction; do not use for post-build UI/a11y audits (use web-design-guidelines)."
+description: "Searchable local UI/UX design-system database (styles, domain palettes, font pairings, charts, icons, GSAP, 23 stacks) via scripts/search.py. Use for design systems, dashboards/charts, or stack patterns (วาง design system, คู่สี, ฟอนต์, dashboard, กราฟ). Pair with frontend-design (art direction) or design-md-ref (brand DESIGN.md refs); not for post-build audits."
 ---
 
-<!-- SKILL-VERSION: 2026.11.26 | name: ui-ux-pro-max | canonical: ~/.codex/skills/ui-ux-pro-max | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.02 | name: ui-ux-pro-max | canonical: ~/.codex/skills/ui-ux-pro-max | bump this date on every edit -->
 
 # UI/UX Pro Max - Design Intelligence
 
