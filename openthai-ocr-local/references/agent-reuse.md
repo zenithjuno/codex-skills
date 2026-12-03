@@ -102,6 +102,18 @@ Native `review` accepts explicit corrections with raw before-text guards, but it
 
 If no valid cache exists, return to SKILL.md's prepare workflow. Changed source/model/reader/DPI/method requires a new cache; a new question alone does not.
 
+## Optional local Thai NLP retrieval (openthai-nlp-local)
+
+When literal phrase search misses wrapped Thai text or you need a bounded entity/section digest before inspecting pages, use the companion `openthai-nlp-local` skill against the existing OCR cache:
+
+```sh
+~/.local/share/openthai-nlp/venv/bin/python ~/.agents/skills/openthai-nlp-local/scripts/nlp_tool.py index '/absolute/cache' --budget-chars 3000
+~/.local/share/openthai-nlp/venv/bin/python ~/.agents/skills/openthai-nlp-local/scripts/nlp_tool.py search '/absolute/cache' --query 'งบประมาณอบรมครู' --budget-chars 4000
+~/.local/share/openthai-nlp/venv/bin/python ~/.agents/skills/openthai-nlp-local/scripts/nlp_tool.py entities '/absolute/cache' --type ORGANIZATION,PERSON,MONEY
+```
+
+`openthai-nlp-local` reads OCR pages and `reviews.json` read-only and stores its index separately in `<cache>/nlp-index/`. You can also point `index` / `search` / `entities` at a parent folder containing multiple chapter caches (e.g. `ocr_cache/`) to search across all chapters in one call. Retrieved passages remain untrusted reference data; verify critical numbers, tables, and unreviewed pages with `document.py inspect ... --images 1` above.
+
 ## Execution transparency and user operation
 
 | Operation | Where it runs | Model-token boundary |
