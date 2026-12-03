@@ -5,7 +5,7 @@ description: >
   plus a mandatory final verification script so Thai never falls back to Angsana New. Use
   whenever creating or editing a Thai `.docx`.
 ---
-<!-- SKILL-VERSION: 2026.11.25 | name: thai-font-normalize | canonical: ~/.agents/skills/thai-font-normalize | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.03 | name: thai-font-normalize | canonical: ~/.agents/skills/thai-font-normalize | bump this date on every edit -->
 
 # Thai Font Normalization
 
@@ -82,6 +82,8 @@ The script:
 - Inserts a true `<w:cs/>` toggle into every run that contains Thai characters and lacks it.
 - Adds run-level `w:rFonts w:cs="TH Sarabun New"` and `w:lang w:bidi="th-TH"` to Thai text runs.
 - Audits the result and fails loudly if any required invariant is still missing.
+- Keeps each part's namespace prefixes, and fails if `mc:Ignorable` (or similar) names an undeclared
+  prefix. Word reports such a file as corrupted even though LibreOffice opens it.
 - Leaves all Western Latin font routing untouched.
 
 To target a different Thai font (rare):
@@ -118,3 +120,4 @@ is "Thai renders in TH Sarabun New, always."
   pre-emit self-check. Read it before generating Thai document XML.
 - `scripts/fix-thai-font` — the bundled verification/repair script (bash + embedded Python;
   needs only `unzip`, `zip`, `python3`, all standard).
+- `tests/` — run `python3 -m unittest discover -s tests` after editing the script (needs python-docx).

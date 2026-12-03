@@ -1,10 +1,18 @@
 #!/bin/bash
-# fix-thai-font v3.3
+# fix-thai-font v3.4
 #
 # XML-aware Thai font normalization for .docx files. It repairs the common
 # Word fallback where Thai appears to be TH Sarabun New, but Clear Formatting,
 # style application, or PDF export routes Thai through Angsana/Cordia because
 # the Complex Script path is broken.
+#
+# v3.4 changes (over v3.3):
+#   - FIX: Word reported "The file appears to be corrupted" because ElementTree
+#     drops xmlns declarations no element uses, while mc:Ignorable="w14" still
+#     named them. Every rewritten part now keeps its original prefixes.
+#   - The audit fails when mc:Ignorable / mc:MustUnderstand / Requires names an
+#     undeclared prefix (LibreOffice opens such files; Word refuses them).
+#   - FIX: the archive has no folder entries and starts with [Content_Types].xml.
 #
 # v3.3 changes (over v3.2):
 #   - FIX: repack wrote the output zip to "<tmp>" but `zip` auto-appends ".zip"
@@ -35,7 +43,7 @@ fi
 
 show_help() {
   cat <<EOF
-${BOLD}fix-thai-font${RESET} v3.3 - Fix Thai Complex Script font routing in .docx files
+${BOLD}fix-thai-font${RESET} v3.4 - Fix Thai Complex Script font routing in .docx files
 
 USAGE
   fix-thai-font [options] <file-or-folder> [more files...]
@@ -57,7 +65,8 @@ WHAT IT FIXES
   3. Ensures styles.xml docDefaults has w:cs, w:bidi="th-TH", and w:szCs.
   4. Adds a true <w:cs/> toggle to every run containing Thai text.
   5. Ensures Thai runs have w:rFonts w:cs="TARGET" and w:lang w:bidi="th-TH".
-  6. Verifies after repair and exits nonzero if required invariants still fail.
+  6. Verifies after repair and exits nonzero if required invariants still fail,
+     or if a part names an undeclared namespace prefix (Word would refuse it).
 
 BACKUP POLICY (applies to -i only)
   Default is "auto": no .bak is written when the file sits inside a git working
@@ -116,6 +125,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 
 BASE = sys.argv[1]
 TARGET_FONT = sys.argv[2]
@@ -358,8 +368,32 @@ def parse_xml(path):
     parser = ET.XMLParser()
     return ET.parse(path, parser=parser)
 
+def declared_namespaces(path):
+    """prefix -> URI for every named prefix in the part; outermost binding wins."""
+    found = {}
+    for _, (prefix, uri) in ET.iterparse(path, events=("start-ns",)):
+        if prefix:
+            found.setdefault(prefix, uri)
+    return found
+
 def write_xml(tree, path):
-    tree.write(path, encoding="UTF-8", xml_declaration=True, short_empty_elements=True)
+    # ElementTree renames unregistered prefixes and drops unused declarations,
+    # but mc:Ignorable and mc:Choice/@Requires refer to prefixes by name.
+    namespaces = declared_namespaces(path)
+    for prefix, uri in namespaces.items():
+        if not re.fullmatch(r"ns\d+", prefix):  # reserved by ElementTree
+            ET.register_namespace(prefix, uri)
+    xml = ET.tostring(tree.getroot(), encoding="unicode")
+    root_tag = re.match(r"<[^\s/>]+[^>]*>", xml).group(0)
+    missing = "".join(
+        f' xmlns:{prefix}="{escape(uri, {chr(34): "&quot;"})}"'
+        for prefix, uri in namespaces.items()
+        if f" xmlns:{prefix}=" not in root_tag
+    )
+    name_end = re.match(r"<[^\s/>]+", xml).end()
+    with open(path, "w", encoding="UTF-8", newline="") as out:
+        out.write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n')
+        out.write(xml[:name_end] + missing + xml[name_end:])
 
 def process_xml_file(path):
     try:
@@ -474,6 +508,23 @@ def audit_thai_runs(root, path, issues):
         if lang is None or lang.get(w("bidi")) != "th-TH":
             issues.append(f"{rel(path)}: Thai run #{index} missing w:lang w:bidi=\"th-TH\"")
 
+def audit_prefix_references(path, issues):
+    """Word refuses a part whose compatibility attributes name an undeclared prefix."""
+    in_scope = ["xml"]
+    for event, item in ET.iterparse(path, events=("start-ns", "end-ns", "start")):
+        if event == "start-ns":
+            in_scope.append(item[0])
+        elif event == "end-ns":
+            in_scope.pop()
+        else:
+            refs = {name: item.get(f"{{{NS['mc']}}}{name}") for name in ("Ignorable", "MustUnderstand")}
+            if item.tag == f"{{{NS['mc']}}}Choice":
+                refs["Requires"] = item.get("Requires")
+            for name, value in refs.items():
+                for prefix in (value or "").split():
+                    if prefix not in in_scope:
+                        issues.append(f"{rel(path)}: {name} names undeclared prefix {prefix!r}; Word cannot open this file")
+
 def audit_xml_file(path):
     issues = []
     try:
@@ -482,6 +533,7 @@ def audit_xml_file(path):
         return [f"{rel(path)}: cannot parse XML: {exc}"]
 
     root = tree.getroot()
+    audit_prefix_references(path, issues)
     audit_thai_runs(root, path, issues)
     if os.path.basename(path) == "styles.xml":
         audit_styles(root, path, issues)
@@ -581,7 +633,8 @@ process_docx() {
   rm -f "$outzip"
   if ! (
     cd "$tmpdir"
-    zip -q -r -X "$outzip" . -x "*.DS_Store"
+    # -D: no folder entries. Listing [Content_Types].xml first keeps it first.
+    zip -q -r -X -D "$outzip" "[Content_Types].xml" . -x "*.DS_Store"
   ); then
     echo "  ${RED}x Failed to repack: $input (zip error)${RESET}" >&2
     rm -rf "$tmpdir"
@@ -659,9 +712,9 @@ if [ ${#FILES[@]} -eq 0 ]; then
 fi
 
 if [ "$CHECK_ONLY" = true ]; then
-  echo "${BOLD}fix-thai-font v3.3 check${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
+  echo "${BOLD}fix-thai-font v3.4 check${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
 else
-  echo "${BOLD}fix-thai-font v3.3${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
+  echo "${BOLD}fix-thai-font v3.4${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
 fi
 echo "Found ${#FILES[@]} file(s)"
 echo ""
