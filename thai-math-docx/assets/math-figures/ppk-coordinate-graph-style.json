@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profile": "ppk-school-handout",
+  "label_pt": 10.0,
+  "axis_label_pt": 11.0,
+  "axis_pt": 1.6,
+  "curve_pt": 2.0,
+  "dashed_curve_pt": 1.8,
+  "asymptote_pt": 1.3,
+  "tick_pt": 1.05,
+  "point_radius_pt": 3.0,
+  "point_border_pt": 1.2,
+  "arrow_length_pt": 4.2,
+  "min_dpi": 300,
+  "grid_pt": 0.4,
+  "guide_pt": 0.8
+}
