@@ -168,6 +168,12 @@ rules that the approved runs settled:
   DOCX preference note governs layout.
 - Student paper is questions-only with response areas for written items; the
   answer-key DOCX is a separate output produced only on the teacher's instruction.
+- **Written-sheet `(อ)` vertical balance check (2 items on 1 A4 page):** Do not
+  eyeball blank-line counts (blank 16pt Word paragraphs are only ~15 pt tall).
+  After exporting `(อ).pdf` from Microsoft Word, measure `y0` of item 1 and item 2
+  against the usable page bottom and tune trailing blank lines after item 1
+  (typically ~15 blank lines, with only 1 trailing blank line after item 2) until
+  `∣height(item 1) − height(item 2)∣ ≤ 1.0 cm`.
 - When an exam is split into a 2-page objective paper `(ป)` and a 1-page written
   paper `(อ)` and the teacher supplies a 1-page optical/standard answer sheet PDF
   (such as `กระดาษคำตอบ ... .pdf`), also merge the **4-page print-ready duplex
