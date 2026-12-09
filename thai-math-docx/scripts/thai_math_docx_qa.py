@@ -298,9 +298,23 @@ def _audit_geometry_and_tables(
 
     tables = document.findall(f".//{W}tbl")
     table_metrics: list[dict[str, Any]] = []
+    max_safe_table_dxa = 15000
     for table_index, table in enumerate(tables, start=1):
+        tbl_w = table.find(f"{W}tblPr/{W}tblW")
+        if tbl_w is not None and tbl_w.get(f"{W}type") == "dxa":
+            raw_tbl_w = tbl_w.get(f"{W}w")
+            if raw_tbl_w is not None and int(raw_tbl_w) > max_safe_table_dxa:
+                failures.append(
+                    f"table {table_index} w:tblW={raw_tbl_w} dxa exceeds max safe page width ({max_safe_table_dxa} dxa)"
+                )
         grid = table.find(f"{W}tblGrid")
         grid_columns = grid.findall(f"{W}gridCol") if grid is not None else []
+        for col_index, grid_col in enumerate(grid_columns, start=1):
+            raw_col_w = grid_col.get(f"{W}w")
+            if raw_col_w is not None and int(raw_col_w) > max_safe_table_dxa:
+                failures.append(
+                    f"table {table_index} gridCol {col_index} w={raw_col_w} dxa exceeds max safe page width ({max_safe_table_dxa} dxa)"
+                )
         layout = table.find(f"{W}tblPr/{W}tblLayout")
         fixed = layout is not None and layout.get(f"{W}type") == "fixed"
         row_shapes: list[int] = []

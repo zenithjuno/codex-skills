@@ -21,7 +21,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt
+from docx.shared import Inches, Length, Pt
 
 from thai_math_docx_layout import get_current_layout_profile, set_table_fixed_widths_cm
 from thai_math_docx_preferences import load_spacing_preferences
@@ -691,9 +691,21 @@ def add_question_block(doc: Document, number: int, prompt_parts: list[dict[str, 
     append_parts_or_tables(doc, paragraph, prompt_parts, space_after=space_after)
 
 
-def set_table_fixed_widths(table: Any, widths: list[float]) -> None:
-    """Compatibility wrapper for callers whose explicit widths are in inches."""
-    set_table_fixed_widths_cm(table, [width * 2.54 for width in widths])
+def _normalize_width_inches(width: float | Length) -> float:
+    """Convert a float (inches) or python-docx Length (e.g. Cm) to validated inches."""
+    value = float(width.inches) if isinstance(width, Length) else float(width)
+    if value <= 0 or value > 20.0:
+        raise ValueError(
+            f"table column width must be between 0 and 20 inches, got {value!r} "
+            "(pass float inches or a python-docx Length such as Cm(...))"
+        )
+    return value
+
+
+def set_table_fixed_widths(table: Any, widths: list[float | Length]) -> None:
+    """Compatibility wrapper for callers whose explicit widths are in inches or Length."""
+    inches = [_normalize_width_inches(width) for width in widths]
+    set_table_fixed_widths_cm(table, [width * 2.54 for width in inches])
 
 
 def standard_activity_table_widths(column_count: int) -> list[float]:
@@ -718,27 +730,29 @@ def current_student_table_widths(layout: str) -> list[float]:
 def add_table(
     doc: Document,
     rows: list[list[list[dict[str, Any]]]],
-    widths: list[float] | None = None,
+    widths: list[float | Length] | None = None,
     *,
     layout_profile: str | None = None,
 ) -> Any:
     if widths is not None and layout_profile is not None:
         raise ValueError("pass either widths or layout_profile, not both")
     if layout_profile is not None:
-        widths = current_student_table_widths(layout_profile)
+        widths_in = current_student_table_widths(layout_profile)
     elif widths is None:
-        widths = standard_activity_table_widths(len(rows[0]))
-    if len(widths) != len(rows[0]):
+        widths_in = standard_activity_table_widths(len(rows[0]))
+    else:
+        widths_in = [_normalize_width_inches(width) for width in widths]
+    if len(widths_in) != len(rows[0]):
         raise ValueError("width count must match table column count")
     table = doc.add_table(rows=len(rows), cols=len(rows[0]))
     table.style = "Table Grid"
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
-    set_table_fixed_widths(table, widths)
+    set_table_fixed_widths(table, widths_in)
     for row_index, row in enumerate(rows):
         for col_index, cell_parts in enumerate(row):
             cell = table.cell(row_index, col_index)
-            cell.width = Inches(widths[col_index])
+            cell.width = Inches(widths_in[col_index])
             para = cell.paragraphs[0]
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
             configure_paragraph(para, space_after=0)
