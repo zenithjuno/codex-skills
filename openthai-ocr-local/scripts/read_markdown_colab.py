@@ -84,6 +84,49 @@ def subset_pdf(src, pages, dest):
         small.close()
 
 
+def wait_for_parse(colab, session, pages, log, poll=60, max_misses=15):
+    """Poll the detached parse on the VM. A failed poll (e.g. the user's Wi-Fi dropping)
+    only costs a retry: the VM keeps working, unlike a streamed exec that dies with the link."""
+    deadline, misses = time.time() + pages * SECONDS_PER_PAGE * 2 + 900, 0
+    while True:
+        time.sleep(poll)
+        try:
+            text = colab('exec', '-s', session, '--timeout', '60', '-f', str(HERE / 'colab_vm/status.py'),
+                         timeout=180)
+            state = json.loads([line for line in text.splitlines() if line.startswith('{')][-1])
+        except Exception as exc:
+            misses += 1
+            print(f'status check failed ({misses}): {str(exc)[-120:]}; the VM keeps parsing', flush=True)
+            if misses >= max_misses:  # a long outage or a broken status script: stop paying
+                raise RuntimeError(f'{misses} status checks failed in a row; stopping the VM')
+        else:
+            misses = 0
+            log.write(f'status {json.dumps(state, ensure_ascii=False)}\n')
+            log.flush()
+            print(f"parsed {state['pages']}/{pages} pages", flush=True)
+            if state['failed']:
+                raise RuntimeError(f"parse failed on the VM: {state['tail']}")
+            if state['packed']:
+                return state
+        if time.time() > deadline:
+            raise RuntimeError('parse exceeded its wall-clock limit; stopped')
+
+
+def stop_session(colab, session, log, tries=30, pause=30):
+    """Stop this run's VM and confirm the server no longer lists it; retry through network
+    outages for up to tries x pause seconds. Returns True only once confirmed."""
+    for attempt in range(1, tries + 1):
+        try:
+            listed = colab('sessions', timeout=120, log=log)
+            if session not in listed:
+                return True
+            colab('stop', '-s', session, timeout=300, log=log)
+        except Exception as exc:
+            print(f'stop/confirm attempt {attempt} failed: {str(exc)[-120:]}', flush=True)
+        time.sleep(pause)
+    return False
+
+
 def estimate(pages, gpu):
     minutes = SETUP_MINUTES + pages * SECONDS_PER_PAGE / 60
     return round(minutes, 1), round(minutes / 60 * RATE[gpu], 2)
@@ -242,26 +285,24 @@ def main():
         colab.stream('exec', '-s', session, '--timeout', '900', '-f', str(HERE / 'colab_vm/setup.py'),
                      timeout=1800, log=log)
         print(f'parsing {pages} pages', flush=True)
-        wall = int(pages * SECONDS_PER_PAGE * 2 + 900)
-        colab.stream('exec', '-s', session, '--timeout', '600', '--env', f'OT_WORKERS={args.workers}',
-                     '-f', str(HERE / 'colab_vm/parse.py'), timeout=wall, log=log)
-        colab('download', '-s', session, '/content/out.tgz', str(out / 'out.tgz'), timeout=1800, log=log)
-    finally:
-        # Always ask the server, whatever failed: a VM that exists must be stopped.
-        try:
-            listed = colab('sessions', timeout=120, log=log)
-        except Exception as exc:
-            listed = None
-            print(f'WARNING: could not list sessions ({exc}); run `colab sessions` and stop any VM', flush=True)
-        if listed is None or session in listed:
+        colab('exec', '-s', session, '--timeout', '120', '--env', f'OT_WORKERS={args.workers}',
+              '-f', str(HERE / 'colab_vm/parse.py'), timeout=300, log=log)
+        wait_for_parse(colab, session, pages, log)
+        for attempt in range(1, 4):
             try:
-                colab('stop', '-s', session, timeout=300, log=log)
-            except Exception as exc:  # report loudly; an orphan VM burns CU
-                print(f'WARNING: stop failed ({exc}); run `colab stop --all` now', flush=True)
-            left = colab('sessions', timeout=120, log=log)
-            run['sessions_after_stop'] = left.strip().splitlines()[-1:]
-            if session in left:
-                print(f'WARNING: session {session} still listed; run `colab stop --all`', flush=True)
+                colab('download', '-s', session, '/content/out.tgz', str(out / 'out.tgz'), timeout=1800, log=log)
+                break
+            except (RuntimeError, subprocess.TimeoutExpired):
+                if attempt == 3:
+                    raise
+                time.sleep(60)
+    finally:
+        # Always ask the server, whatever failed: a VM that exists must be stopped. The
+        # failure may be the user's own network, so keep trying for a while; never raise here.
+        run['stopped'] = stop_session(colab, session, log)
+        if not run['stopped']:
+            print(f'WARNING: could not confirm {session} stopped; run `colab --config '
+                  f'{out / "colab-sessions.json"} stop -s {session}` and check `colab usage`', flush=True)
         run['minutes'] = round((time.time() - t0) / 60, 1)
         try:
             after, _ = colab.balance(log)

@@ -1,7 +1,9 @@
 # Runs inside the Colab kernel (colab exec -f) after setup.py. Reads /content/jobs.json
-# ([{"id", "pdf", "pages"}]), parses pages through the loopback vLLM server in a fresh
-# Python process (the kernel cannot import packages installed after it started), and packs
-# /content/out.tgz. One JSON line per page keeps the CLI's no-output timeout from firing.
+# ([{"id", "pdf", "pages", "index"}]) and starts the parse as a detached process (the kernel
+# cannot import packages installed after it started), then returns at once. The worker
+# writes one JSON line per page to /content/parse.log, packs /content/out.tgz and ends the
+# log with PACKED or FAILED; colab_vm/status.py reports progress. Detached so a dropped
+# connection on the user's side does not lose the GPU work: the helper polls and retries.
 import subprocess
 import sys
 
@@ -55,11 +57,11 @@ print("PARSED", round(time.time() - t0, 1), flush=True)
 '''
 
 workers = int(globals().get("WORKERS", 0) or __import__("os").environ.get("OT_WORKERS", "4"))
-proc = subprocess.Popen(["python", "-c", WORKER, str(workers)], stdout=subprocess.PIPE,
-                        stderr=subprocess.STDOUT, text=True)
-for line in proc.stdout:
-    print(line, end="", flush=True)
-if proc.wait():
-    raise SystemExit("parse worker failed")
-subprocess.run("cd /content && tar czf out.tgz out", shell=True, check=True)
-print("PACKED", flush=True)
+Path = __import__("pathlib").Path
+Path("/content/worker.py").write_text(WORKER)
+Path("/content/parse.log").write_text("")
+subprocess.Popen(["bash", "-c", f"cd /content && python worker.py {workers} >> parse.log 2>&1 "
+                  "&& tar czf out.tgz out && echo PACKED >> parse.log || echo FAILED >> parse.log"],
+                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                 start_new_session=True)
+print("STARTED", flush=True)

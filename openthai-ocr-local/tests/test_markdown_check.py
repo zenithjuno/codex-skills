@@ -154,6 +154,28 @@ class ColabGates(unittest.TestCase):
             with pypdfium2.PdfDocument(str(dest)) as small:
                 self.assertEqual([round(small[i].get_width()) for i in range(len(small))], [200, 500])
 
+    def test_network_drop_retries_poll_and_stop(self):
+        class Fake:
+            def __init__(self, replies):
+                self.replies, self.calls = list(replies), []
+
+            def __call__(self, *args, **kw):
+                self.calls.append(args[0])
+                reply = self.replies.pop(0)
+                if isinstance(reply, Exception):
+                    raise reply
+                return reply
+
+        log = open(os.devnull, 'w')
+        poll = Fake([RuntimeError('Failed to resolve host'),
+                     '{"pages": 2, "errors": 0, "packed": false, "failed": false, "tail": []}',
+                     '{"pages": 3, "errors": 0, "packed": true, "failed": false, "tail": []}'])
+        self.assertTrue(colab.wait_for_parse(poll, 's1', 3, log, poll=0)['packed'])
+        stop = Fake([RuntimeError('Failed to resolve host'), 's1 L4', 'stopped', 'No active sessions'])
+        self.assertTrue(colab.stop_session(stop, 's1', log, tries=5, pause=0))
+        self.assertEqual(stop.calls, ['sessions', 'sessions', 'stop', 'sessions'])
+        self.assertFalse(colab.stop_session(Fake([RuntimeError('down')] * 3), 's1', log, tries=3, pause=0))
+
     def test_caps_refuse_before_any_vm(self):
         capped = self.go(self.pdf, '--confirm-public', '--max-cu', '0.1')
         self.assertIn('per-run cap', capped.stderr)

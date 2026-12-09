@@ -3,7 +3,7 @@ name: openthai-ocr-local
 description: Read Thai/English printed PDFs or images with local OpenThai CPU OCR, audit requested pages, and select bounded text with page/line citations, and reuse prepared text for source checks. Use for อ่านด้วย OpenThai, OCR ในเครื่อง, ตรวจผล OCR, or large scanned-document reading. Use optional local Markdown for selected table/formula pages.
 ---
 
-<!-- SKILL-VERSION: 2026.12.08 | name: openthai-ocr-local | canonical: ~/.agents/skills/openthai-ocr-local | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.09 | name: openthai-ocr-local | canonical: ~/.agents/skills/openthai-ocr-local | bump this date on every edit -->
 
 # Local document reading
 
