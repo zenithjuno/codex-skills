@@ -141,6 +141,19 @@ class ColabGates(unittest.TestCase):
             colab.safe_extract(bad, Path(self.tmp.name) / 'dest')
         self.assertFalse((Path(self.tmp.name) / 'escape.txt').exists())
 
+    def test_upload_subset_keeps_only_selected_pages(self):
+        import pypdfium2
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dest = Path(tmp) / 'src.pdf', Path(tmp) / 'small.pdf'
+            doc = pypdfium2.PdfDocument.new()
+            for width in range(100, 600, 100):  # page n is (n * 100) points wide
+                doc.new_page(width, 200)
+            doc.save(str(src))
+            doc.close()
+            colab.subset_pdf(str(src), [2, 5], str(dest))
+            with pypdfium2.PdfDocument(str(dest)) as small:
+                self.assertEqual([round(small[i].get_width()) for i in range(len(small))], [200, 500])
+
     def test_caps_refuse_before_any_vm(self):
         capped = self.go(self.pdf, '--confirm-public', '--max-cu', '0.1')
         self.assertIn('per-run cap', capped.stderr)

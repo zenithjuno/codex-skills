@@ -26,10 +26,10 @@ def parser():
     return local.p
 
 
-def one(job, number):
+def one(job, number, index):
     with lock:  # pdfium is not thread-safe
         with pypdfium2.PdfDocument(job["pdf"]) as doc:
-            image = doc[number - 1].render(scale=200 / 72).to_pil().convert("RGB")
+            image = doc[index].render(scale=200 / 72).to_pil().convert("RGB")
     started = time.monotonic()
     try:
         doc, error = parser().parse(image), None
@@ -48,7 +48,9 @@ t0 = time.time()
 for job in jobs:
     (Path("/content/out") / job["id"]).mkdir(parents=True, exist_ok=True)
 with ThreadPoolExecutor(workers) as pool:
-    list(pool.map(lambda a: one(*a), [(j, n) for j in jobs for n in j["pages"]]))
+    # "index" = position in the uploaded page-subset PDF; page names keep the source numbers.
+    tasks = [(j, n, i) for j in jobs for n, i in zip(j["pages"], j.get("index") or [n - 1 for n in j["pages"]])]
+    list(pool.map(lambda a: one(*a), tasks))
 print("PARSED", round(time.time() - t0, 1), flush=True)
 '''
 

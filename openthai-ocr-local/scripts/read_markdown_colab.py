@@ -73,6 +73,17 @@ def resolve(sources):
     return docs
 
 
+def subset_pdf(src, pages, dest):
+    """Copy only the selected pages into a small PDF: uploads stay short even when a
+    24 MB book is needed for 4 pages. Page names keep the source numbering (jobs.json)."""
+    import pypdfium2
+    with pypdfium2.PdfDocument(src) as doc:
+        small = pypdfium2.PdfDocument.new()
+        small.import_pages(doc, [n - 1 for n in pages])
+        small.save(dest)
+        small.close()
+
+
 def estimate(pages, gpu):
     minutes = SETUP_MINUTES + pages * SECONDS_PER_PAGE / 60
     return round(minutes, 1), round(minutes / 60 * RATE[gpu], 2)
@@ -197,6 +208,10 @@ def main():
     except subprocess.TimeoutExpired:
         raise SystemExit('colab is waiting for a login: the user runs `colab usage` once in Terminal.app')
     run['cu_before'] = before
+    upload = out / 'upload'  # page subsets, made before a VM exists so local work costs no CU
+    upload.mkdir()
+    for d in docs:
+        subset_pdf(d['path'], d['pages'], str(upload / f"src-{d['id']}.pdf"))
     t0 = time.time()
     try:
         for attempt in range(1, 4):  # L4 capacity is sometimes briefly unavailable (HTTP 503)
@@ -210,10 +225,18 @@ def main():
                 time.sleep(90)
         _, run['cu_rate'] = colab.balance(log)
         for d in docs:
-            colab('upload', '-s', session, d['path'], f"/content/src-{d['id']}.pdf", timeout=900, log=log)
+            for attempt in range(1, 4):  # a slow link can time out one write; retry before giving up
+                try:
+                    colab('upload', '-s', session, str(upload / f"src-{d['id']}.pdf"),
+                          f"/content/src-{d['id']}.pdf", timeout=900, log=log)
+                    break
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    if attempt == 3:
+                        raise
+                    time.sleep(20)
         jobs = out / 'jobs.json'
-        jobs.write_text(json.dumps([dict(id=d['id'], pdf=f"/content/src-{d['id']}.pdf", pages=d['pages'])
-                                    for d in docs]))
+        jobs.write_text(json.dumps([dict(id=d['id'], pdf=f"/content/src-{d['id']}.pdf", pages=d['pages'],
+                                         index=list(range(len(d['pages'])))) for d in docs]))
         colab('upload', '-s', session, str(jobs), '/content/jobs.json', log=log)
         print('installing model on VM (about 7 min)', flush=True)
         colab.stream('exec', '-s', session, '--timeout', '900', '-f', str(HERE / 'colab_vm/setup.py'),
@@ -282,6 +305,7 @@ def finalize(out):
     """
     run = json.loads((out / 'run.json').read_text(encoding='utf-8'))
     docs = run['sources']
+    shutil.rmtree(out / 'upload', ignore_errors=True)  # page-subset copies of the sources
     if (out / 'out.tgz').is_file():
         shutil.rmtree(out / '_vm', ignore_errors=True)
         safe_extract(out / 'out.tgz', out / '_vm')
