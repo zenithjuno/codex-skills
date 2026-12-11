@@ -101,6 +101,14 @@ class Ledger(unittest.TestCase):
         self.assertNotEqual(entry['status'], 'structure_corrected')
 
 
+    def test_run_folder_with_pages_at_top_level_is_exported(self):
+        (self.dir / 'run.json').write_text(json.dumps(dict(sources=[dict(folder='.')])))
+        self.cm('record', self.dir, '--page', 1, '--table', 1, '--verdict', 'matched',
+                '--evidence', 'pilot run folder', '--checker', 't')
+        self.cm('export', self.dir)
+        self.assertEqual(json.loads((self.dir / 'tables/index.json').read_text())[0]['page'], 1)
+
+
 class ColabGates(unittest.TestCase):
     def setUp(self):
         import pypdfium2

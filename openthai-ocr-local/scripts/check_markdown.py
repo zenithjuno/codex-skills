@@ -32,7 +32,7 @@ def folders(paths):
     """Expand a Colab run folder (run.json + per-document subfolders) into page folders."""
     out = []
     for path in map(Path, paths):
-        if (path / 'run.json').is_file():
+        if (path / 'run.json').is_file() and not any(path.glob('page-*.md')):
             out += [p for p in sorted(path.iterdir()) if p.is_dir() and any(p.glob('page-*.md'))]
         else:
             out.append(path)
