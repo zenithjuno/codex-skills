@@ -292,6 +292,14 @@ class FamilyRecipeTests(unittest.TestCase):
         self.assertIn('w:color="D97706"', t_cau._tbl.xml)
         self.assertIn("<wp:inline", t_def._tbl.xml)
         self.assertIn("<wp:inline", t_cau._tbl.xml)
+        # Consecutive callout boxes must be separated by a compact <w:p> spacer so Word never auto-merges them
+        children = [el.tag.split("}")[-1] for el in document.element.body if el.tag.split("}")[-1] in ("tbl", "p")]
+        self.assertEqual(["tbl", "p", "tbl", "p"], children)
+        # Opt-out via space_after_pt=0 suppresses the trailing spacer
+        doc2 = Document()
+        patterns.add_callout_box(doc2, "note", "หมายเหตุ", [[{"type": "text", "text": "ทดสอบ"}]], space_after_pt=0)
+        children2 = [el.tag.split("}")[-1] for el in doc2.element.body if el.tag.split("}")[-1] in ("tbl", "p")]
+        self.assertEqual(["tbl"], children2)
 
 
 if __name__ == "__main__":

@@ -625,8 +625,13 @@ def add_callout_box(
     *,
     total_width_cm: float = 17.0,
     icon: bool = True,
+    space_after_pt: float = 6.0,
 ) -> Any:
-    """Add a 1-column callout table (2-row header-band or 1-row left-accent) with cantSplit."""
+    """Add a 1-column callout table (2-row header-band or 1-row left-accent) with cantSplit.
+
+    Appends a compact spacer paragraph of exact height ``space_after_pt`` (default 6 pt)
+    so consecutive callout boxes never auto-merge in Word; pass ``space_after_pt=0`` to omit.
+    """
     if kind not in CALLOUT_PRESETS:
         raise ValueError(f"unknown callout kind {kind!r}; expected one of {sorted(CALLOUT_PRESETS)}")
     preset = CALLOUT_PRESETS[kind]
@@ -704,6 +709,25 @@ def add_callout_box(
             p = cell.add_paragraph()
             builder.configure_paragraph(p, space_after=2 if idx < len(body_paragraphs) - 1 else 0)
             builder.append_parts(p, list(parts))
+
+    if space_after_pt and space_after_pt > 0:
+        gap_twips = max(20, int(round(space_after_pt * 20)))
+        p_gap = container.add_paragraph()
+        p_pr = p_gap._p.get_or_add_pPr()
+        for tag in ("spacing", "ind"):
+            old = p_pr.find(f"{{{ns_w}}}{tag}")
+            if old is not None:
+                p_pr.remove(old)
+        p_pr.append(
+            parse_xml(
+                f'<w:spacing xmlns:w="{ns_w}" w:before="0" w:after="0" '
+                f'w:line="{gap_twips}" w:lineRule="exact"/>'
+            )
+        )
+        r_gap = p_gap.add_run("")
+        r_pr = r_gap._r.get_or_add_rPr()
+        for tag in ("sz", "szCs"):
+            r_pr.append(parse_xml(f'<w:{tag} xmlns:w="{ns_w}" w:val="12"/>'))
 
     return table
 
