@@ -31,6 +31,10 @@ THAI_RE = re.compile(r"[\u0E00-\u0E7F]")
 # like "3D". Pure letter-products ("ac") are covered by builder regression tests,
 # not here, because they collide with deliberate upright units/labels.
 FUSED_COEFF_VAR_RE = re.compile(r"[0-9][a-z\u03b1\u03b2\u03b3\u03b8\u03bc\u03c0\u03c3]")
+DOUBLE_STRUCK_GLYPHS = {"ℝ", "ℕ", "ℤ", "ℚ", "ℂ"}
+PURE_NUM_OP_RE = re.compile(
+    r"^[0-9.,\s+\u2212\-=≈±∓≡≢∼≅<>≤≥≠∈∉⊂⊆∪∩∧∨↔→⇒⇔*×·:!%|∣∘∞⊥∥∠△°∝…⋯]+$"
+)
 # These glyphs are linear-source notation, not editable equation structures.
 # A literal occurrence inside m:t is always a generator/parser regression:
 # roots must be m:rad and stacked fractions must be m:f.
@@ -144,6 +148,8 @@ def audit_word_roots(
     numerator_unary_minus: list[tuple[str, str]] = []
     math_size_mismatches: list[tuple[str, str, str, str]] = []
     table_thai_font_mismatches: list[tuple[str, str, str]] = []
+    missing_double_struck: list[tuple[str, str]] = []
+    nor_on_num_or_op: list[tuple[str, str]] = []
 
     for name, root in word_roots:
         files_seen.append(name)
@@ -154,6 +160,11 @@ def audit_word_roots(
         counts["word_pict"] += len(root.findall(".//w:pict", NS))
         counts["vml_image"] += len(root.findall(".//v:imagedata", NS))
 
+        fname_runs = {
+            id(r)
+            for fn in root.findall(".//m:oMath//m:fName", NS)
+            for r in fn.findall(".//m:r", NS)
+        }
         for math_run in root.findall(".//m:oMath//m:r", NS):
             text = text_content(math_run)
             for glyph, expected in LITERAL_STRUCTURAL_GLYPHS.items():
@@ -163,6 +174,12 @@ def audit_word_roots(
             is_upright = m_rpr is not None and m_rpr.find("m:nor", NS) is not None
             if is_upright and FUSED_COEFF_VAR_RE.search(text):
                 fused_coeff_var.append((name, text.strip()))
+            if is_upright and id(math_run) not in fname_runs and text.strip() and PURE_NUM_OP_RE.match(text):
+                nor_on_num_or_op.append((name, text.strip()))
+            if any(g in text for g in DOUBLE_STRUCK_GLYPHS):
+                scr = m_rpr.find("m:scr", NS) if m_rpr is not None else None
+                if scr is None or scr.get(q("m", "val")) != "double-struck":
+                    missing_double_struck.append((name, text.strip()))
             if not THAI_RE.search(text):
                 continue
             counts["thai_math_run_count"] += 1
@@ -279,6 +296,18 @@ def audit_word_roots(
         snippet = text if len(text) <= 40 else text[:37] + "..."
         failures.append(
             f"{name}: Thai run inside table cell lacks Complex Script font routing ({reason}): {snippet!r}",
+        )
+    for name, text in missing_double_struck:
+        snippet = text if len(text) <= 40 else text[:37] + "..."
+        failures.append(
+            f"{name}: double-struck set symbol lacks <m:scr m:val=\"double-struck\"/> "
+            f"(Word downgrades it to single-stroke on save): {snippet!r}",
+        )
+    for name, text in nor_on_num_or_op:
+        snippet = text if len(text) <= 40 else text[:37] + "..."
+        failures.append(
+            f"{name}: numeric/operator OMML run carries <m:nor/> Normal Text flag "
+            f"(causes hidden boxes and broken operator spacing): {snippet!r}",
         )
 
     metrics = {key: counts[key] for key in REPORT_COUNT_KEYS}

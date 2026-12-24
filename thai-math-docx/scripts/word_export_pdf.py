@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shared macOS Word PDF export, always opening a private copy. No source save."""
 from __future__ import annotations
-import argparse,hashlib,json,os,shutil,subprocess,sys,tempfile
+import argparse,contextlib,hashlib,json,os,shutil,subprocess,sys,tempfile,time,uuid
 from pathlib import Path
 
 
@@ -9,7 +9,37 @@ def apple_string(value):
     return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('\n','\\n').replace('\r','\\r')+'"'
 
 
-def export_pdf(src, dst, timeout=45):
+class ExportBusy(Exception):
+    """Another export held the queue for the whole wait."""
+
+
+@contextlib.contextmanager
+def export_queue(container, wait):
+    """One export at a time per user, across sessions. The OS drops the lock if a holder dies.
+
+    Unavailable locking is not fatal: the unique copy name and the identity check
+    in the AppleScript still stop one job from exporting another job's document.
+    """
+    handle=None
+    try:
+        import fcntl
+        handle=open(container/'.word-export-pdf.lock','a')
+    except (ImportError,OSError):
+        yield False
+        return
+    try:
+        deadline=time.monotonic()+wait
+        while True:
+            try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB);break
+            except BlockingIOError:
+                if time.monotonic()>=deadline:raise ExportBusy(f'another Word export was still running after {int(wait)} seconds; retry later')
+                time.sleep(.25)
+        yield True
+    finally:handle.close()
+
+
+def export_pdf(src, dst, timeout=45, queue_wait=300):
+    """Export one DOCX through Word; concurrent callers queue up to queue_wait seconds."""
     src,dst=Path(src).resolve(),Path(dst).resolve()
     result={'status':'ERROR','reason':'','source':str(src),'pdf':str(dst)}
     if not src.is_file() or src==dst or src.suffix.lower()!='.docx' or dst.suffix.lower()!='.pdf':
@@ -19,18 +49,33 @@ def export_pdf(src, dst, timeout=45):
     container=Path.home()/'Library/Containers/com.microsoft.Word/Data'
     if sys.platform!='darwin' or not Path('/usr/bin/osascript').exists() or not container.is_dir():
         return dict(result,status='SKIPPED',reason='Microsoft Word for macOS is unavailable')
+    try:
+        with export_queue(container,queue_wait):return _export_owned(src,dst,timeout,container,result)
+    except ExportBusy as exc:
+        return dict(result,status='BLOCKED',reason=str(exc))
+
+
+def _export_owned(src, dst, timeout, container, result):
     before=hashlib.sha256(src.read_bytes()).hexdigest();result['source_sha256_before']=before
     work=None;opened=False
     try:
         work=Path(tempfile.mkdtemp(prefix='codex-word-',dir=container))
-        inp,out=work/'input.docx',work/'output.pdf';shutil.copyfile(src,inp)
+        # Word resolves its document reference by NAME, so two open copies that share
+        # a name swap contents silently. Every run needs a name nobody else has.
+        inp=work/f'export-{uuid.uuid4().hex}.docx';out=inp.with_suffix('.pdf');shutil.copyfile(src,inp)
         # AppleScript keeps a reference to only the document it opened. Never use
         # active document or quit Word; existing teacher documents remain open.
+        # Prove the reference is our copy before saving, and drop it (never close it)
+        # when it is not.
         script=f'''with timeout of {int(timeout)} seconds
 set ownedDocument to missing value
 tell application "Microsoft Word"
     try
         set ownedDocument to open file name {apple_string(inp)}
+        if POSIX path of ((full name of ownedDocument) as text) is not {apple_string(inp)} then
+            set ownedDocument to missing value
+            error "Word returned a different document than the private copy; nothing exported"
+        end if
         save as ownedDocument file name {apple_string(out)} file format format PDF
         close ownedDocument saving no
     on error errText number errNumber
@@ -75,7 +120,7 @@ end timeout
         closed=not opened
         if work and opened:
             cleanup=f'''with timeout of 4 seconds
-set target to {apple_string(work/'input.docx')}
+set target to {apple_string(inp)}
 tell application "Microsoft Word"
 repeat with i from (count of documents) to 1 by -1
 set candidate to document i

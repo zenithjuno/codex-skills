@@ -51,12 +51,12 @@ class CompositeVariableItalicTests(unittest.TestCase):
     def assertItalic(self, rs, ch):
         self.assertIn((ch, "i"), rs, f"expected italic {ch!r} in {rs}")
 
-    def assertUpright(self, rs, ch):
-        self.assertIn((ch, "nor"), rs, f"expected upright {ch!r} in {rs}")
+    def assertNativeMath(self, rs, ch):
+        self.assertIn((ch, ""), rs, f"expected native math run (no m:nor) for {ch!r} in {rs}")
 
     def test_coeff_times_var(self):
         rs = runs(expr(["3x", "+", "5"]))
-        self.assertUpright(rs, "3")
+        self.assertNativeMath(rs, "3")
         self.assertItalic(rs, "x")
         self.assertNotIn("3x", [t for t, _ in rs])
 
@@ -79,11 +79,16 @@ class CompositeVariableItalicTests(unittest.TestCase):
     def test_standalone_var_still_italic(self):
         self.assertItalic(runs(expr(["x"])), "x")
 
-    def test_numerals_upright(self):
-        self.assertUpright(runs(expr(["42"])), "42")
+    def test_numerals_and_approx_native_math(self):
+        self.assertNativeMath(runs(expr(["42"])), "42")
+        rs = runs(expr(["e", "≈", "2.7183", ",", "0.4343"]))
+        self.assertNativeMath(rs, "≈")
+        self.assertNativeMath(rs, "2.7183")
+        self.assertNativeMath(rs, ",")
+        self.assertNativeMath(rs, "0.4343")
 
     def test_function_names_not_split(self):
-        for fn in ("sin", "cos", "log", "ln"):
+        for fn in ("sin", "cos", "log", "ln", "antilog"):
             rs = runs(expr([fn, "x"]))
             self.assertIn((fn, "nor"), rs, f"{fn} should stay one upright run: {rs}")
             self.assertItalic(rs, "x")
@@ -91,6 +96,11 @@ class CompositeVariableItalicTests(unittest.TestCase):
     def test_explicit_upright_node_untouched(self):
         rs = runs({"kind": "upright", "text": "AB"})
         self.assertEqual([("AB", "nor")], rs)
+
+    def test_double_struck_sets_native(self):
+        xml = builder.math_omml(expr(["x", "∈", "ℝ", ",", "n", "∈", "ℤ"]))
+        self.assertIn('<m:scr m:val="double-struck"/>', xml)
+        self.assertIn('<m:sty m:val="p"/>', xml)
 
 
 import subprocess

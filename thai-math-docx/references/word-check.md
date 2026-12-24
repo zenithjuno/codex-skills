@@ -23,7 +23,10 @@ do not claim unavailable Word when the actual issue is permission. Do not keep
 retrying the same denial. No Windows COM backend is claimed.
 
 Default timeout is 45 seconds; export CLI --timeout allows up to 300 for a large
-book. If closure cannot be confirmed, report cleanup_pending and retain the copy
+book. Exports queue across sessions, one at a time, and wait up to 300 seconds for
+their turn (then BLOCKED: retry later). Word finds documents by name, so each copy
+gets a unique name and its path is verified before saving. Do not add another
+Word automation that opens a fixed name such as `input.docx`. If closure cannot be confirmed, report cleanup_pending and retain the copy
 rather than removing a potentially open backing file. Do not close teacher
 files, dismiss unknown dialogs, or kill Word to get a passing result.
 

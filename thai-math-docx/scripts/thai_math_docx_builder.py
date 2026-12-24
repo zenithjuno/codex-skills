@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import re
 import tempfile
 import zipfile
 import xml.etree.ElementTree as ET
@@ -41,22 +42,26 @@ STANDARD_ACTIVITY_TABLE_WIDTH_CM = 16.0
 STANDARD_ACTIVITY_TABLE_WIDTH_IN = STANDARD_ACTIVITY_TABLE_WIDTH_CM / 2.54
 
 VARIABLES = {
-    "A", "B", "C", "D", "E", "F", "G", "H", "I", "K", "L", "M", "N", "P", "Q", "R",
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R",
     "S", "T", "U", "V", "W", "X", "Y", "Z",
-    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "m", "n", "p", "q", "r",
+    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "p", "q", "r",
     "s", "t", "u", "v", "w", "x", "y", "z",
     "α", "β", "γ", "θ", "μ", "π", "σ",
 }
 
 FUNCTION_NAMES = {
-    "sin", "cos", "tan", "sec", "cosec", "csc", "cot", "log", "ln", "lim", "det", "adj",
-    "arg", "Re", "Im",
+    "sin", "cos", "tan", "sec", "cosec", "csc", "cot", "log", "ln", "antilog", "lim",
+    "det", "adj", "arg", "Re", "Im",
 }
 
 OPERATOR_TOKENS = {
-    "+", "−", "-", "=", "<", ">", "≤", "≥", "≠", "∈", "∉", "⊂", "⊆", "∪", "∩",
-    "∧", "∨", "↔", "→", "⇒", "⇔", "*", "×", "·", ":", "!", "%", "|", "∣", "∘",
+    "+", "−", "-", "=", "≈", "±", "∓", "≡", "≢", "∼", "≅", "<", ">", "≤", "≥", "≠",
+    "∈", "∉", "⊂", "⊆", "∪", "∩", "∧", "∨", "↔", "→", "⇒", "⇔", "*", "×", "·", ":",
+    "!", "%", "|", "∣", "∘", "∞", "⊥", "∥", "∠", "△", "°", "∝",
 }
+
+NUMERIC_TOKEN_RE = re.compile(r"^\d+(?:\.\d+)?$")
+DOUBLE_STRUCK_SETS = {"ℝ", "ℕ", "ℤ", "ℚ", "ℂ"}
 
 TIGHT_PREFIX_OPERATORS = {"~", "¬", "∀", "∃"}
 
@@ -299,6 +304,10 @@ def mop(text: Any) -> str:
     return math_run(str(text))
 
 
+def mdouble_struck(text: Any) -> str:
+    return math_run(str(text), '<m:rPr><m:scr m:val="double-struck"/><m:sty m:val="p"/></m:rPr>')
+
+
 def thai_mtext(text: Any) -> str:
     raw = str(text)
     text_xml = escape(raw)
@@ -438,6 +447,8 @@ def item_to_omml_fragment(item: Any) -> str:
     value = str(item)
     if contains_thai(value):
         raise ValueError(f"Thai text leaked into generic math item: {value!r}")
+    if value in DOUBLE_STRUCK_SETS:
+        return mdouble_struck(value)
     if value in VARIABLES:
         return mr(value)
     if value in FUNCTION_NAMES:
@@ -445,7 +456,7 @@ def item_to_omml_fragment(item: Any) -> str:
     if value in OPERATOR_TOKENS or value in TIGHT_PREFIX_OPERATORS:
         return mop(value)
     if value == ",":
-        return mtext(", ")
+        return mop(",")
     # Composite/implicit-product string such as "3x", "-2x", "ac", "2π", "x_1":
     # decompose with the one shared grammar so a variable adjacent to a
     # coefficient or another variable is still italic. Idempotent for atoms.
@@ -464,6 +475,8 @@ def compact_item_to_omml_fragment(value: str) -> str:
     # multi-letter identifiers/units/labels must be passed as {"kind": "upright"}.
     if value.isalpha() and len(value) > 1:
         return "".join(mr(char) for char in value)
+    if NUMERIC_TOKEN_RE.match(value):
+        return mop(value)
     return mtext(value)
 
 

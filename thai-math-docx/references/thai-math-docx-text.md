@@ -489,11 +489,15 @@ Recommended pattern for `log_2 x`:
     <m:r><m:rPr><m:nor/></m:rPr><m:t>log</m:t></m:r>
   </m:e>
   <m:sub>
-    <m:r><m:rPr><m:nor/></m:rPr><m:t>2</m:t></m:r>
+    <m:r><m:t>2</m:t></m:r>
   </m:sub>
 </m:sSub>
 <m:r><m:rPr><m:sty m:val="i"/></m:rPr><m:t>x</m:t></m:r>
 ```
+
+Numbers, commas and operators are native math runs without `<m:nor/>`; the flag causes hidden
+boxes and uneven spacing, and the OMML audit fails it. Set symbols such as `ℝ` need
+`<m:scr m:val="double-struck"/>`.
 
 ### 6.5 No Equation Images
 
