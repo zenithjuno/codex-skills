@@ -40,6 +40,23 @@ def attr(el: ET.Element | None, name: str) -> str | None:
     return el.attrib.get(f"{W}{name}")
 
 
+def _find_normal_rpr(styles_root: ET.Element) -> ET.Element | None:
+    normal = styles_root.find(f"{W}style[@{W}type='paragraph'][@{W}styleId='Normal']/{W}rPr")
+    if normal is not None:
+        return normal
+    normal = styles_root.find(f"{W}style[@{W}styleId='Normal']/{W}rPr")
+    if normal is not None:
+        return normal
+    for style in styles_root.findall(f"{W}style[@{W}type='paragraph']"):
+        name = style.find(f"{W}name")
+        if name is not None and attr(name, "val") == "Normal":
+            return style.find(f"{W}rPr")
+    for style in styles_root.findall(f"{W}style[@{W}type='paragraph']"):
+        if attr(style, "default") in ("1", "true", "True"):
+            return style.find(f"{W}rPr")
+    return None
+
+
 def inherited_run_properties(styles_root: ET.Element | None) -> dict[str, str | None]:
     """Return effective Normal defaults relevant to an unformatted boundary run."""
     values: dict[str, str | None] = {
@@ -52,7 +69,7 @@ def inherited_run_properties(styles_root: ET.Element | None) -> dict[str, str | 
     if styles_root is None:
         return values
     rprs = [styles_root.find(f"{W}docDefaults/{W}rPrDefault/{W}rPr")]
-    normal = styles_root.find(f"{W}style[@{W}styleId='Normal']/{W}rPr")
+    normal = _find_normal_rpr(styles_root)
     rprs.append(normal)
     for rpr in rprs:
         if rpr is None:

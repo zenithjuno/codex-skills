@@ -552,6 +552,51 @@ class SingleCommandGateTests(unittest.TestCase):
         self.assertEqual("FAIL", result["verdict"])
         self.assertTrue(any("fused into one run" in f for f in result["failures"]), result["failures"])
 
+    def test_localized_normal_style_id_passes_font_and_insertion_audits(self) -> None:
+        import tempfile
+        import zipfile
+        import audit_docx_font_defaults as font_defaults
+        import audit_docx_insertion_safety as insertion_safety
+        import thai_math_docx_builder as builder
+        import thai_math_docx_qa as qa
+
+        def rewrite_normal_style_id(src: Path, dst: Path, new_id: str, cs_override: str | None = None) -> None:
+            with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+                for info in zin.infolist():
+                    data = zin.read(info.filename)
+                    if info.filename == "word/styles.xml":
+                        text = data.decode("utf-8").replace('w:styleId="Normal"', f'w:styleId="{new_id}"', 1)
+                        if cs_override is not None:
+                            text = text.replace('w:cs="TH Sarabun New"', f'w:cs="{cs_override}"')
+                        data = text.encode("utf-8")
+                    zout.writestr(info, data)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = builder.new_document()
+            builder.add_paragraph(doc, [{"type": "text", "text": "ทดสอบเทมเพลตไทย"}])
+            base_path = builder.save_docx(doc, Path(tmp) / "base.docx")
+            loc_ok = Path(tmp) / "localized_ok.docx"
+            loc_bad = Path(tmp) / "localized_bad.docx"
+            rewrite_normal_style_id(base_path, loc_ok, "a")
+            rewrite_normal_style_id(base_path, loc_bad, "a", cs_override="TH SarabunPSK")
+
+            contract = qa.normalize_contract({
+                "schema_version": "1.0.0", "layout": "standard-a4", "media": "none",
+                "source_mode": "generated", "math": {"required": False},
+            })
+            ok_res = qa.audit_docx(loc_ok, contract, mode="check")
+            font_check = next(c for c in ok_res["checks"] if c["id"] == "thai-fonts-defaults-theme-insertion")
+            self.assertEqual("PASS", font_check["status"], ok_res["failures"])
+
+            styles_ok = font_defaults.read_styles(loc_ok)
+            self.assertEqual([], font_defaults.audit_block("Normal", font_defaults.extract_run_props(font_defaults.find_normal_rpr(styles_ok))))
+            self.assertEqual("TH Sarabun New", insertion_safety.inherited_run_properties(styles_ok)["cs"])
+
+            bad_res = qa.audit_docx(loc_bad, contract, mode="check")
+            bad_font_check = next(c for c in bad_res["checks"] if c["id"] == "thai-fonts-defaults-theme-insertion")
+            self.assertEqual("FAIL", bad_font_check["status"])
+            self.assertTrue(any("TH SarabunPSK" in f for f in bad_res["failures"]), bad_res["failures"])
+
 
 if __name__ == "__main__":
     unittest.main()

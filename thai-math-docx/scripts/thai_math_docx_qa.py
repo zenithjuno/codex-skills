@@ -184,10 +184,7 @@ def _audit_fonts(
     if styles is None:
         return ["word/styles.xml is unavailable"], {}
     doc_defaults = styles.find("w:docDefaults/w:rPrDefault/w:rPr", font_defaults.NS)
-    normal = styles.find(
-        "w:style[@w:type='paragraph'][@w:styleId='Normal']/w:rPr",
-        font_defaults.NS,
-    )
+    normal = font_defaults.find_normal_rpr(styles)
     failures.extend(
         font_defaults.audit_block(
             "docDefaults", font_defaults.extract_run_props(doc_defaults)

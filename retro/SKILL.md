@@ -3,7 +3,7 @@ name: retro
 description: "User-invoked retrospective on a finished work session (/retro). Reads the session record, finds where the agent struggled, and proposes the smallest change to the agent's environment — check, pointer, helper, or deletion — so the next run goes better. Proposes only; edits nothing until the user picks a candidate."
 disable-model-invocation: true
 ---
-<!-- SKILL-VERSION: 2026.11.02 | name: retro | canonical: ~/.agents/skills/retro | bump this date on every edit | adapted from mattpocock/skills retro (MIT) -->
+<!-- SKILL-VERSION: 2026.12.26 | name: retro | canonical: ~/.agents/skills/retro | bump this date on every edit | adapted from mattpocock/skills retro (MIT) -->
 
 # Retro
 
@@ -16,8 +16,10 @@ or tools let the struggle happen.
 1. **Pick the session.** Default to the current one. If the user names an
    earlier session, or this one is too long to recall its middle reliably,
    read its log instead: Claude Code `~/.claude/projects/<cwd-slug>/<id>.jsonl`,
-   Codex `~/.codex/sessions/YYYY/MM/DD/*.jsonl`. Search the log with `grep`/`jq`
-   for errors, retries, and repeated reads; do not load it whole.
+   Codex `~/.codex/sessions/YYYY/MM/DD/*.jsonl`, or Antigravity
+   `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`.
+   Search the log with `grep`/`jq` for errors, retries, and repeated reads; do
+   not load it whole.
 
 2. **List the struggle moments.** Each one cites a concrete moment: a tool call,
    an error, a user correction, a repeated search. A smooth session may have

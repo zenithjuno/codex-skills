@@ -57,6 +57,23 @@ def w_attr(name: str) -> str:
     return f"{{{W}}}{name}"
 
 
+def find_normal_rpr(styles: ET.Element | None) -> ET.Element | None:
+    """Return Normal paragraph style w:rPr, supporting localized Word styleIds (e.g., styleId='a')."""
+    if styles is None:
+        return None
+    normal = styles.find("w:style[@w:type='paragraph'][@w:styleId='Normal']/w:rPr", NS)
+    if normal is not None:
+        return normal
+    for style in styles.findall("w:style[@w:type='paragraph']", NS):
+        name = style.find("w:name", NS)
+        if name is not None and name.get(w_attr("val")) == "Normal":
+            return style.find("w:rPr", NS)
+    for style in styles.findall("w:style[@w:type='paragraph']", NS):
+        if style.get(w_attr("default")) in ("1", "true", "True"):
+            return style.find("w:rPr", NS)
+    return None
+
+
 def read_styles(docx_path: Path) -> ET.Element:
     with zipfile.ZipFile(docx_path) as zf:
         try:
@@ -168,10 +185,7 @@ def main() -> int:
     styles = read_styles(docx_path)
 
     doc_defaults = styles.find("w:docDefaults/w:rPrDefault/w:rPr", NS)
-    normal = styles.find(
-        "w:style[@w:type='paragraph'][@w:styleId='Normal']/w:rPr",
-        NS,
-    )
+    normal = find_normal_rpr(styles)
 
     failures = []
     failures.extend(audit_block("docDefaults", extract_run_props(doc_defaults)))
