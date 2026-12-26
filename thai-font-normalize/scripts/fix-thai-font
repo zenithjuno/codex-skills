@@ -1,10 +1,17 @@
 #!/bin/bash
-# fix-thai-font v3.4
+# fix-thai-font v3.5
 #
 # XML-aware Thai font normalization for .docx files. It repairs the common
 # Word fallback where Thai appears to be TH Sarabun New, but Clear Formatting,
 # style application, or PDF export routes Thai through Angsana/Cordia because
 # the Complex Script path is broken.
+#
+# v3.5 changes (over v3.4):
+#   - Added TH SarabunIT๙ / THSarabunIT๙ / TH SarabunIT9 variants to WRONG_FONTS.
+#   - Wired repair_rfonts() and audit_rfonts() into XML processing and audit.
+#   - Detects embedded subset fonts (word/fonts/*.odttf and fontTable.xml embed
+#     tags) that render garbled glyphs on macOS Word; fails --check and strips
+#     embedded font payloads/references cleanly during repair.
 #
 # v3.4 changes (over v3.3):
 #   - FIX: Word reported "The file appears to be corrupted" because ElementTree
@@ -43,7 +50,7 @@ fi
 
 show_help() {
   cat <<EOF
-${BOLD}fix-thai-font${RESET} v3.4 - Fix Thai Complex Script font routing in .docx files
+${BOLD}fix-thai-font${RESET} v3.5 - Fix Thai Complex Script font routing in .docx files
 
 USAGE
   fix-thai-font [options] <file-or-folder> [more files...]
@@ -65,7 +72,9 @@ WHAT IT FIXES
   3. Ensures styles.xml docDefaults has w:cs, w:bidi="th-TH", and w:szCs.
   4. Adds a true <w:cs/> toggle to every run containing Thai text.
   5. Ensures Thai runs have w:rFonts w:cs="TARGET" and w:lang w:bidi="th-TH".
-  6. Verifies after repair and exits nonzero if required invariants still fail,
+  6. Detects and strips embedded subset fonts (word/fonts/*.odttf, fontTable.xml
+     embed tags, settings.xml embed flags) that cause garbled text on macOS Word.
+  7. Verifies after repair and exits nonzero if required invariants still fail,
      or if a part names an undeclared namespace prefix (Word would refuse it).
 
 BACKUP POLICY (applies to -i only)
@@ -173,6 +182,12 @@ WRONG_FONTS = {
     "lilyupc",
     "th sarabunpsk",
     "th sarabun psk",
+    "th sarabunit๙",
+    "th sarabun it๙",
+    "thsarabunit๙",
+    "th sarabunit9",
+    "th sarabun it9",
+    "thsarabunit9",
 }
 
 FONT_SLOTS = ("ascii", "hAnsi", "cs", "eastAsia")
@@ -413,12 +428,144 @@ def process_xml_file(path):
     if path.replace("\\", "/").endswith("/word/theme/theme1.xml") or "/word/theme/" in path.replace("\\", "/"):
         repair_theme(root, changed)
 
+    if any(True for _ in root.iter(w("rFonts"))):
+        repair_rfonts(root, changed)
+
     if any(True for _ in root.iter(w("r"))):
         repair_thai_runs(root, changed)
 
     if changed[0] and not CHECK_ONLY:
         write_xml(tree, path)
     return []
+
+EMBED_FONT_TAGS = {
+    w("embedRegular"),
+    w("embedBold"),
+    w("embedItalic"),
+    w("embedBoldItalic"),
+}
+EMBED_SETTING_TAGS = {
+    w("embedTrueTypeFonts"),
+    w("embedSystemFonts"),
+    w("saveSubsetFonts"),
+}
+
+def find_embedded_font_files():
+    fonts_dir = os.path.join(BASE, "word", "fonts")
+    if not os.path.isdir(fonts_dir):
+        return []
+    return sorted(
+        os.path.join(fonts_dir, name)
+        for name in os.listdir(fonts_dir)
+        if os.path.isfile(os.path.join(fonts_dir, name))
+    )
+
+def repair_embedded_fonts():
+    if CHECK_ONLY:
+        return
+    # 1. Remove embedded font payloads (word/fonts/*.odttf, etc.)
+    font_files = find_embedded_font_files()
+    for fpath in font_files:
+        os.remove(fpath)
+    fonts_dir = os.path.join(BASE, "word", "fonts")
+    if os.path.isdir(fonts_dir) and not os.listdir(fonts_dir):
+        os.rmdir(fonts_dir)
+
+    # 2. Strip <w:embedRegular|Bold|Italic|BoldItalic> from word/fontTable.xml
+    ft_path = os.path.join(BASE, "word", "fontTable.xml")
+    if os.path.isfile(ft_path):
+        try:
+            tree = parse_xml(ft_path)
+            root = tree.getroot()
+            changed = False
+            for font in root.iter(w("font")):
+                for child in list(font):
+                    if child.tag in EMBED_FONT_TAGS:
+                        font.remove(child)
+                        changed = True
+            if changed:
+                write_xml(tree, ft_path)
+        except ET.ParseError:
+            pass
+
+    # 3. Remove font relationships from word/_rels/fontTable.xml.rels
+    rels_path = os.path.join(BASE, "word", "_rels", "fontTable.xml.rels")
+    if os.path.isfile(rels_path):
+        try:
+            tree = parse_xml(rels_path)
+            root = tree.getroot()
+            changed = False
+            for rel_el in list(root):
+                target = (rel_el.get("Target") or "").replace("\\", "/")
+                rtype = rel_el.get("Type") or ""
+                if target.startswith("fonts/") or "/font" in rtype:
+                    root.remove(rel_el)
+                    changed = True
+            if changed:
+                if len(list(root)) == 0:
+                    os.remove(rels_path)
+                else:
+                    write_xml(tree, rels_path)
+        except ET.ParseError:
+            pass
+
+    # 4. Strip <w:embedTrueTypeFonts|embedSystemFonts|saveSubsetFonts> from word/settings.xml
+    settings_path = os.path.join(BASE, "word", "settings.xml")
+    if os.path.isfile(settings_path):
+        try:
+            tree = parse_xml(settings_path)
+            root = tree.getroot()
+            changed = False
+            for child in list(root):
+                if child.tag in EMBED_SETTING_TAGS:
+                    root.remove(child)
+                    changed = True
+            if changed:
+                write_xml(tree, settings_path)
+        except ET.ParseError:
+            pass
+
+    # 5. Strip odttf / word/fonts overrides from [Content_Types].xml
+    ct_path = os.path.join(BASE, "[Content_Types].xml")
+    if os.path.isfile(ct_path):
+        try:
+            tree = parse_xml(ct_path)
+            root = tree.getroot()
+            changed = False
+            for child in list(root):
+                ext = (child.get("Extension") or "").lower()
+                pname = (child.get("PartName") or "").lower()
+                if ext == "odttf" or pname.startswith("/word/fonts/"):
+                    root.remove(child)
+                    changed = True
+            if changed:
+                write_xml(tree, ct_path)
+        except ET.ParseError:
+            pass
+
+def audit_embedded_fonts(issues):
+    font_files = find_embedded_font_files()
+    if font_files:
+        names = ", ".join(os.path.basename(p) for p in font_files[:5])
+        more = f" (+{len(font_files) - 5} more)" if len(font_files) > 5 else ""
+        issues.append(
+            f"word/fonts/: contains {len(font_files)} embedded font file(s) ({names}{more}); "
+            "subsetted .odttf fonts cause garbled text on macOS Word when the font is not installed"
+        )
+    ft_path = os.path.join(BASE, "word", "fontTable.xml")
+    if os.path.isfile(ft_path):
+        try:
+            root = parse_xml(ft_path).getroot()
+            embed_fonts = []
+            for font in root.iter(w("font")):
+                if any(child.tag in EMBED_FONT_TAGS for child in list(font)):
+                    embed_fonts.append(font.get(w("name")) or "<unnamed>")
+            if embed_fonts:
+                issues.append(
+                    f"word/fontTable.xml: embedded font reference(s) for {', '.join(embed_fonts[:5])}"
+                )
+        except ET.ParseError as exc:
+            issues.append(f"word/fontTable.xml: cannot parse XML: {exc}")
 
 def rel(path):
     return os.path.relpath(path, BASE)
@@ -534,6 +681,7 @@ def audit_xml_file(path):
 
     root = tree.getroot()
     audit_prefix_references(path, issues)
+    audit_rfonts(root, path, issues)
     audit_thai_runs(root, path, issues)
     if os.path.basename(path) == "styles.xml":
         audit_styles(root, path, issues)
@@ -546,8 +694,10 @@ def main():
     xml_files = iter_word_xml()
     for path in xml_files:
         issues.extend(process_xml_file(path))
+    repair_embedded_fonts()
 
     issues = []
+    audit_embedded_fonts(issues)
     for path in xml_files:
         issues.extend(audit_xml_file(path))
 
@@ -712,9 +862,9 @@ if [ ${#FILES[@]} -eq 0 ]; then
 fi
 
 if [ "$CHECK_ONLY" = true ]; then
-  echo "${BOLD}fix-thai-font v3.4 check${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
+  echo "${BOLD}fix-thai-font v3.5 check${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
 else
-  echo "${BOLD}fix-thai-font v3.4${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
+  echo "${BOLD}fix-thai-font v3.5${RESET}: target font = ${BLUE}${TARGET_FONT}${RESET}"
 fi
 echo "Found ${#FILES[@]} file(s)"
 echo ""

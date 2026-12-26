@@ -6,7 +6,7 @@ description: >
   For math notation/OMML equations, use `thai-math-docx`.
 ---
 
-<!-- SKILL-VERSION: 2026.11.25 | name: thai-docx | canonical: ~/.agents/skills/thai-docx | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.26 | name: thai-docx | canonical: ~/.agents/skills/thai-docx | bump this date on every edit -->
 
 # Thai DOCX (no math)
 

@@ -30,7 +30,9 @@ TARGET_FONT = "TH Sarabun New"
 
 # Known legacy Thai font families (lowercased) that should all become TH Sarabun New.
 LEGACY_THAI_FONTS = {
-    "th sarabunpsk", "th sarabun psk", "th sarabunit๙", "th sarabunit9",
+    "th sarabunpsk", "th sarabun psk",
+    "th sarabunit๙", "th sarabun it๙", "thsarabunit๙",
+    "th sarabunit9", "th sarabun it9", "thsarabunit9",
     "angsana new", "angsanaupc", "angsana upc",
     "cordia new", "cordiaupc", "cordia upc",
     "browallia new", "browalliaupc",

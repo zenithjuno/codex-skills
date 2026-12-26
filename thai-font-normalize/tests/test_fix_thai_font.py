@@ -90,6 +90,83 @@ class FixThaiFontTest(unittest.TestCase):
             self.assertIn("undeclared prefix 'w14'", result.stderr)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_replaces_thsarabunit9_cs_while_preserving_western_latin(self):
+        doc = Document(self.path)
+        p = doc.add_paragraph()
+        r = p.add_run("ทดสอบฟอนต์")
+        rpr = r._r.get_or_add_rPr()
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        rf = OxmlElement("w:rFonts")
+        rf.set(qn("w:ascii"), "Cambria")
+        rf.set(qn("w:hAnsi"), "Cambria")
+        rf.set(qn("w:cs"), "TH SarabunIT๙")
+        rpr.append(rf)
+        doc.save(self.path)
+
+        chk = run("--check", self.path)
+        self.assertNotEqual(chk.returncode, 0)
+        self.assertIn("TH SarabunIT", chk.stderr)
+
+        res = run("-i", "--no-backup", self.path)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        xml = self.part("word/document.xml")
+        self.assertIn('w:ascii="Cambria"', xml)
+        self.assertIn('w:cs="TH Sarabun New"', xml)
+        self.assertNotIn("SarabunIT", xml)
+
+    def test_strips_embedded_odttf_fonts_and_fails_check_before_repair(self):
+        ft_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            '<w:font w:name="TH SarabunIT๙">'
+            '<w:embedRegular r:id="rId1" w:fontKey="{00000000-0000-0000-0000-000000000001}"/>'
+            '</w:font></w:fonts>'
+        )
+        ft_rels = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" '
+            'Target="fonts/font1.odttf"/>'
+            '</Relationships>'
+        )
+        with zipfile.ZipFile(self.path) as z:
+            parts = {n: z.read(n) for n in z.namelist()}
+        parts["word/fontTable.xml"] = ft_xml.encode("utf-8")
+        parts["word/_rels/fontTable.xml.rels"] = ft_rels.encode("utf-8")
+        parts["word/fonts/font1.odttf"] = b"FAKEODTTFDATA"
+        parts["word/settings.xml"] = parts["word/settings.xml"].decode().replace(
+            "</w:settings>", "<w:embedTrueTypeFonts/><w:saveSubsetFonts/></w:settings>"
+        ).encode("utf-8")
+        parts["[Content_Types].xml"] = parts["[Content_Types].xml"].decode().replace(
+            "</Types>",
+            '<Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/></Types>'
+        ).encode("utf-8")
+        with zipfile.ZipFile(self.path, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, data in parts.items():
+                z.writestr(name, data)
+
+        chk = run("--check", self.path)
+        self.assertNotEqual(chk.returncode, 0)
+        self.assertIn("embedded font", chk.stderr)
+
+        res = run("-i", "--no-backup", self.path)
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+        with zipfile.ZipFile(self.path) as z:
+            names = z.namelist()
+            self.assertFalse(any(n.startswith("word/fonts/") for n in names))
+            self.assertNotIn("word/_rels/fontTable.xml.rels", names)
+            self.assertNotIn("embedRegular", z.read("word/fontTable.xml").decode())
+            self.assertNotIn("embedTrueTypeFonts", z.read("word/settings.xml").decode())
+            self.assertNotIn("odttf", z.read("[Content_Types].xml").decode())
+
+        chk_after = run("--check", self.path)
+        self.assertEqual(chk_after.returncode, 0, chk_after.stderr)
+        Document(self.path)
+
 
 if __name__ == "__main__":
     unittest.main()

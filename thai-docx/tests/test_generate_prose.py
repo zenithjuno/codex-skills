@@ -68,6 +68,47 @@ class GenerateProseTests(unittest.TestCase):
         ids = {c["id"] for c in result["checks"]}
         self.assertNotIn("math-in-plain-text", ids)
 
+    def test_audit_prose_warns_on_tab_aligned_signature_lines(self) -> None:
+        from docx import Document
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        from docx.shared import Cm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Tab-aligned signature lines trigger REVIEW warning
+            bad = Path(tmp) / "sig-tab.docx"
+            with engine.font_profile("prose"):
+                doc = engine.builder.new_document()
+                p1 = doc.add_paragraph()
+                r1 = p1.add_run()
+                r1.add_tab()
+                r1.add_text("(นางสาวทดสอบ ระบบ)")
+                p2 = doc.add_paragraph()
+                r2 = p2.add_run()
+                r2.add_tab()
+                r2.add_text("ตำแหน่ง ครูชำนาญการ")
+                engine.builder.save_docx(doc, bad)
+            res_bad = engine.audit_prose(bad)
+            sig_chk = next(c for c in res_bad["checks"] if c["id"] == "signature-tab-alignment")
+            self.assertEqual(sig_chk["status"], "REVIEW")
+            self.assertEqual(sig_chk["metrics"]["warning_count"], 2)
+            self.assertTrue(res_bad["needs_word_review"])
+            self.assertTrue(any("signature line" in item for item in res_bad["review_items"]))
+
+            # 2. Properly centered + indented signature lines pass cleanly
+            good = Path(tmp) / "sig-centered.docx"
+            with engine.font_profile("prose"):
+                doc = engine.builder.new_document()
+                for line in ("(นางสาวทดสอบ ระบบ)", "ตำแหน่ง ครูชำนาญการ"):
+                    p = doc.add_paragraph()
+                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p.paragraph_format.left_indent = Cm(7.5)
+                    p.add_run(line)
+                engine.builder.save_docx(doc, good)
+            res_good = engine.audit_prose(good)
+            sig_chk_good = next(c for c in res_good["checks"] if c["id"] == "signature-tab-alignment")
+            self.assertEqual(sig_chk_good["status"], "PASS")
+            self.assertEqual(sig_chk_good["metrics"]["warning_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

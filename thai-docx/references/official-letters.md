@@ -51,6 +51,13 @@ Signature blocks
 - Proposer block: blank paragraph(s) for the signature, then the name in
   parentheses, then "ตำแหน่ง …" centered below; left indent 7.5 cm so the block
   sits on the right half (first letter of the name at about the page centre).
+- Editing an existing memo: if the original signature block positions the dotted
+  line, `(name)` or position with manual tabs or spaces, replace those lines with
+  true centered paragraphs sharing one left indent (e.g. 7.5 cm) so text edits
+  never throw lines off-center (U4).
+- Side-by-side signers on one page (e.g. deputy director left, director right):
+  use a borderless 2-column table (`cantSplit` row, centered paragraphs inside
+  each cell) instead of tab stops between columns (U4).
 - Opinion boxes (ความเห็นของ…): **one person per row**, one single-column table,
   rows set `cantSplit`. Each row: bold heading, 2 dotted lines for the comment,
   3 blank paragraphs for the signature, name, position (name and position use
@@ -99,6 +106,7 @@ status. IDs are stable: never renumber.
 | U1 | 2026-11-11 | user (author of the memo) | accept that other guides use larger header labels but follow the reviewer | Precedence | active |
 | U2 | 2026-11-11 | user | signature chain may run to 2 pages; one opinion box per row | Signature blocks | active |
 | U3 | 2026-11-11 | user | follow standard Thai official-letter practice where nothing else is specified | Geometry and fonts | active |
+| U4 | 2026-12-24 | user | replace tab-aligned signature blocks with true centered paragraphs; use a borderless 2-column table (deputy left, director right) for side-by-side signers on 1 page | Signature blocks | active |
 
 Source of the default geometry: a public university typing guide for
 บันทึกข้อความ (margins 1.5/2/3/2 cm, emblem 1.5 cm, title 29 pt bold, indent

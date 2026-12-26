@@ -5,7 +5,7 @@ description: >
   plus a mandatory final verification script so Thai never falls back to Angsana New. Use
   whenever creating or editing a Thai `.docx`.
 ---
-<!-- SKILL-VERSION: 2026.12.03 | name: thai-font-normalize | canonical: ~/.agents/skills/thai-font-normalize | bump this date on every edit -->
+<!-- SKILL-VERSION: 2026.12.26 | name: thai-font-normalize | canonical: ~/.agents/skills/thai-font-normalize | bump this date on every edit -->
 
 # Thai Font Normalization
 
